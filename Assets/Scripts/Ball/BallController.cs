@@ -5,14 +5,8 @@ using UnityEngine.InputSystem;
 public class BallController : MonoBehaviour
 {
     [SerializeField] private BallSettings settings = new BallSettings();
-    [SerializeField] private Transform goalTarget;
     [SerializeField] private TrailRenderer ballTrail;
     
-    [Header("Shot")]
-    [SerializeField] private float shotSpeed = 25f;
-    [SerializeField] private float shotLiftAngle = 8f;
-    [SerializeField] private float shotSideSpin = 15f;
-
     [Header("Counter-Spin")] 
     [SerializeField] private float spinPerMousePixel = 0.05F;
     [SerializeField] private float maxSpin = 40f;
@@ -21,6 +15,10 @@ public class BallController : MonoBehaviour
     private Vector3 startPosition;
     private bool hasBeenShot;
     private GUIStyle debugTextStyle;
+
+    public BallSettings Settings => settings;
+    public Vector3 StartPosition => startPosition;
+    public bool IsReadyToShoot => !hasBeenShot;
 
     private void Awake()
     {
@@ -36,11 +34,6 @@ public class BallController : MonoBehaviour
 
     private void Update()
     {
-        if (Keyboard.current.spaceKey.wasPressedThisFrame && !hasBeenShot)
-        {
-            Shoot();
-        }
-
         if (Keyboard.current.rKey.wasPressedThisFrame)
         {
             ResetBall();
@@ -58,18 +51,14 @@ public class BallController : MonoBehaviour
         transform.position = simulation.Position;
     }
 
-    private void Shoot()
+    public void Launch(Vector3 launchVelocity, Vector3 launchSpin)
     {
-        Vector3 directionToGoal = goalTarget.position - transform.position;
-        directionToGoal.y = 0f;
-        directionToGoal.Normalize();
-
-        float liftAmount = Mathf.Tan(shotLiftAngle * Mathf.Deg2Rad);
-        Vector3 shotDirection = (directionToGoal + Vector3.up * liftAmount).normalized;
-
-        Vector3 shotSpin = Vector3.up * shotSideSpin;
-
-        simulation.Kick(shotDirection * shotSpeed, shotSpin);
+        if (hasBeenShot)
+        {
+            return;
+        }
+        
+        simulation.Kick(launchVelocity,launchSpin);
         hasBeenShot = true;
     }
 

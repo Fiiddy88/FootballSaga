@@ -7,10 +7,12 @@ public class BallSimulation
    public Vector3 Spin { get; private set; }
 
    private readonly BallSettings settings;
+   private readonly bool collisionsEnabled;
    
-   public BallSimulation(BallSettings settings, Vector3 startPosition)
+   public BallSimulation(BallSettings settings, Vector3 startPosition, bool collisionsEnabled = true)
    {
       this.settings = settings;
+      this.collisionsEnabled = collisionsEnabled;
       ResetTo(startPosition);
    }
 
@@ -50,6 +52,13 @@ public class BallSimulation
    private void MoveWithCollisions(float deltaTime)
    {
       Vector3 movement = Velocity * deltaTime;
+
+      if (!collisionsEnabled)
+      {
+         Position += movement;
+         return;
+      }
+      
       float moveDistance = movement.magnitude;
 
       if (moveDistance <= 0f)

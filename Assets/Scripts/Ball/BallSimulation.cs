@@ -1,39 +1,76 @@
 using UnityEngine;
 
-public class BallSimulation : MonoBehaviour
+public class BallSimulation
 {
    public Vector3 Position { get; private set; }
    public Vector3 Velocity { get; private set; }
+   public Vector3 Spin { get; private set; }
 
    private readonly BallSettings settings;
    
    public BallSimulation(BallSettings settings, Vector3 startPosition)
    {
       this.settings = settings;
-      Position = startPosition;
-      Velocity = Vector3.zero;
+      ResetTo(startPosition);
    }
 
-   public void Kick(Vector3 kickVelocity)
+   public void Kick(Vector3 kickVelocity, Vector3 kickSpin)
    {
       Velocity = kickVelocity;
+      Spin = kickSpin;
    }
 
    public void ResetTo(Vector3 newPosition)
    {
       Position = newPosition;
       Velocity = Vector3.zero;
+      Spin = Vector3.zero;
    }
 
    public void Step(float deltaTime)
    {
       Vector3 acceleration = Vector3.down * settings.gravity;
       acceleration -= Velocity * settings.airDrag;
+
+      acceleration += Vector3.Cross(Spin, Velocity) * settings.magnusStrength;
       
       Velocity += acceleration * deltaTime;
-      Position += Velocity * deltaTime;
+      MoveWithCollisions(deltaTime);
+
+      Spin *= Mathf.Exp(-settings.spinDecay * deltaTime);
       
       HandleGroundContact(deltaTime);
+   }
+
+   private void MoveWithCollisions(float deltaTime)
+   {
+      Vector3 movement = Velocity * deltaTime;
+      float moveDistance = movement.magnitude;
+
+      if (moveDistance <= 0f)
+      {
+         return;
+      }
+
+      Vector3 moveDirection = movement / moveDistance;
+      
+      bool hitSomething = Physics.SphereCast(
+         Position,
+         settings.ballRadius,
+         moveDirection,
+         out RaycastHit hit,
+         moveDistance,
+         settings.collisionLayers);
+
+      if (hitSomething)
+      {
+         Position += moveDirection * hit.distance;
+         Velocity = Vector3.Reflect(Velocity, hit.normal) * settings.postBounciness;
+      }
+      else
+      {
+         Position += movement;
+      }
    }
 
    private void HandleGroundContact(float deltaTime)

@@ -1,3 +1,4 @@
+using System.Security;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -5,8 +6,12 @@ public class BallController : MonoBehaviour
 {
     [SerializeField] private BallSettings settings = new BallSettings();
     [SerializeField] private Transform goalTarget;
+    [SerializeField] private TrailRenderer ballTrail;
+    
+    [Header("Shot")]
     [SerializeField] private float shotSpeed = 25f;
     [SerializeField] private float shotLiftAngle = 8f;
+    [SerializeField] private float shotSideSpin = 15f;
 
     private BallSimulation simulation;
     private Vector3 startPosition;
@@ -27,8 +32,7 @@ public class BallController : MonoBehaviour
 
         if (Keyboard.current.rKey.wasPressedThisFrame)
         {
-            simulation.ResetTo(startPosition);
-            hasBeenShot = false;
+            ResetBall();
         }
     }
 
@@ -47,7 +51,21 @@ public class BallController : MonoBehaviour
         float liftAmount = Mathf.Tan(shotLiftAngle * Mathf.Deg2Rad);
         Vector3 shotDirection = (directionToGoal + Vector3.up * liftAmount).normalized;
 
-        simulation.Kick(shotDirection * shotSpeed);
+        Vector3 shotSpin = Vector3.up * shotSideSpin;
+
+        simulation.Kick(shotDirection * shotSpeed, shotSpin);
         hasBeenShot = true;
+    }
+
+    private void ResetBall()
+    {
+        simulation.ResetTo(startPosition);
+        transform.position = startPosition;
+        hasBeenShot = false;
+
+        if (ballTrail != null)
+        {
+            ballTrail.Clear();
+        }
     }
 }

@@ -13,14 +13,25 @@ public class BallController : MonoBehaviour
     [SerializeField] private float shotLiftAngle = 8f;
     [SerializeField] private float shotSideSpin = 15f;
 
+    [Header("Counter-Spin")] 
+    [SerializeField] private float spinPerMousePixel = 0.05F;
+    [SerializeField] private float maxSpin = 40f;
+
     private BallSimulation simulation;
     private Vector3 startPosition;
     private bool hasBeenShot;
+    private GUIStyle debugTextStyle;
 
     private void Awake()
     {
         startPosition = transform.position;
         simulation = new BallSimulation(settings, startPosition);
+    }
+
+    private void Start()
+    {
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
     }
 
     private void Update()
@@ -33,6 +44,11 @@ public class BallController : MonoBehaviour
         if (Keyboard.current.rKey.wasPressedThisFrame)
         {
             ResetBall();
+        }
+
+        if (hasBeenShot)
+        {
+            ApplyCounterSpin();
         }
     }
 
@@ -57,6 +73,14 @@ public class BallController : MonoBehaviour
         hasBeenShot = true;
     }
 
+    private void ApplyCounterSpin()
+    {
+        float mouseHorizontalMovment = Mouse.current.delta.ReadValue().x;
+        Vector3 extraSpin = Vector3.up * (mouseHorizontalMovment * spinPerMousePixel);
+        simulation.AddSpin(extraSpin, maxSpin);
+
+    }
+
     private void ResetBall()
     {
         simulation.ResetTo(startPosition);
@@ -67,5 +91,15 @@ public class BallController : MonoBehaviour
         {
             ballTrail.Clear();
         }
+    }
+
+    private void OnGUI()
+    {
+        if (debugTextStyle == null)
+        {
+            debugTextStyle = new GUIStyle(GUI.skin.label) {fontSize = 32};
+        }
+        
+        GUI.Label(new Rect(20, 20, 400, 50), $"Spin: {simulation.Spin.y:F1}");
     }
 }

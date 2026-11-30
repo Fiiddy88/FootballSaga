@@ -20,6 +20,11 @@ public class BallSimulation
       Spin = kickSpin;
    }
 
+   public void AddSpin(Vector3 extraSpin, float maxSpin)
+   {
+      Spin = Vector3.ClampMagnitude(Spin + extraSpin, maxSpin);
+   }
+
    public void ResetTo(Vector3 newPosition)
    {
       Position = newPosition;

@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 public class LessleyShooter : MonoBehaviour
 {
     [SerializeField] private BallController ball;
+    [SerializeField] private DifficultyManager difficulty;
     [SerializeField] private ShotType[] shotTypes;
     [SerializeField] private Transform[] goalTargetZones;
 
@@ -24,14 +25,18 @@ public class LessleyShooter : MonoBehaviour
         currentShotType = shotTypes[Random.Range(0, shotTypes.Length)];
         currentTargetZone = goalTargetZones[Random.Range(0, goalTargetZones.Length)];
 
+        DifficultyLevel level = difficulty.CurrentLevel;
+        float shotSpeed = currentShotType.shotSpeed * level.shotSpeedMultiplier;
+        float sideSpin = currentShotType.sideSpin * level.shotSpinMultiplier;
+
         float spinDirection = Random.value < 0.5f ? -1f : 1f;
-        Vector3 shotSpin = Vector3.up * (currentShotType.sideSpin * spinDirection);
+        Vector3 shotSpin = Vector3.up * (sideSpin * spinDirection);
 
         Vector3 launchVelocity = ShotAimSolver.SolveLaunchVelocity(
             ball.Settings,
             ball.StartPosition,
             currentTargetZone.position,
-            currentShotType.shotSpeed,
+            shotSpeed,
             shotSpin,
             Time.fixedDeltaTime);
 

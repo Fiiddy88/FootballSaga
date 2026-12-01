@@ -832,7 +832,7 @@ MonoBehaviour:
       m_Bits: 3072
     postBounciness: 0.6
   ballTrail: {fileID: 627026355}
-  spinPerMousePixel: 0.05
+  difficulty: {fileID: 1136124298}
   maxSpin: 40
 --- !u!96 &627026355
 TrailRenderer:
@@ -1130,6 +1130,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LessleyShooter
   ball: {fileID: 627026354}
+  difficulty: {fileID: 1136124298}
   shotTypes:
   - {fileID: 11400000, guid: 12bd2930e52aa884a8ec80d34449d09b, type: 2}
   - {fileID: 11400000, guid: 5bcb6ed7673ac2d47a7bc074862ced77, type: 2}
@@ -1292,6 +1293,54 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1016619897}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1136124297
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1136124299}
+  - component: {fileID: 1136124298}
+  m_Layer: 0
+  m_Name: GameManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1136124298
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1136124297}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6bae9c0d7f113de4f9eddf1482b98a10, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DifficultyManager
+  levels:
+  - {fileID: 11400000, guid: 9a7a4d886354b6d43ac3840c1eb24f39, type: 2}
+  - {fileID: 11400000, guid: 09c53622abf942046969479eba10b60f, type: 2}
+  - {fileID: 11400000, guid: 272558c9d90963d4d8675f81cc6e84c5, type: 2}
+--- !u!4 &1136124299
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1136124297}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 14.10555, y: -0, z: -3.67788}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1452169818
 GameObject:
   m_ObjectHideFlags: 0
@@ -1962,7 +2011,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1875741424
 Transform:
   m_ObjectHideFlags: 0
@@ -2288,3 +2337,4 @@ SceneRoots:
   - {fileID: 942605180}
   - {fileID: 1586972335}
   - {fileID: 1875741424}
+  - {fileID: 1136124299}

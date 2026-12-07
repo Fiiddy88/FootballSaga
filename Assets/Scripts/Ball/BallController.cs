@@ -1,5 +1,3 @@
-
-using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -13,19 +11,16 @@ public class BallController : MonoBehaviour
     [SerializeField] private float maxSpin = 60f;
 
     private BallSimulation simulation;
-    private Vector3 startPosition;
-    private bool hasBeenShot;
+    private bool counterSpinEnabled;
     private float shotSpinDirection;
     private GUIStyle debugTextStyle;
 
     public BallSettings Settings => settings;
-    public Vector3 StartPosition => startPosition;
-    public bool IsReadyToShoot => !hasBeenShot;
+    public Vector3 Position => simulation.Position;
 
     private void Awake()
     {
-        startPosition = transform.position;
-        simulation = new BallSimulation(settings, startPosition);
+        simulation = new BallSimulation(settings, transform.position);
     }
 
     private void Start()
@@ -36,12 +31,7 @@ public class BallController : MonoBehaviour
 
     private void Update()
     {
-        if (Keyboard.current.rKey.wasPressedThisFrame)
-        {
-            ResetBall();
-        }
-
-        if (hasBeenShot)
+        if (counterSpinEnabled)
         {
             ApplyCounterSpin();
         }
@@ -53,16 +43,22 @@ public class BallController : MonoBehaviour
         transform.position = simulation.Position;
     }
 
-    public void Launch(Vector3 launchVelocity, Vector3 launchSpin)
+    public void PlaceAt(Vector3 newPosition)
     {
-        if (hasBeenShot)
+        simulation.ResetTo(newPosition);
+        transform.position = newPosition;
+        counterSpinEnabled = false;
+        if (ballTrail != null)
         {
-            return;
+            ballTrail.Clear();
         }
-        
-        simulation.Kick(launchVelocity,launchSpin);
-        shotSpinDirection = Mathf.Sign(launchSpin.y);
-        hasBeenShot = true;
+    }
+
+    public void Kick(Vector3 kickVelocity, Vector3 kickSpin, bool enableCounterSpin)
+    {
+        simulation.Kick(kickVelocity, kickSpin);
+        shotSpinDirection = Mathf.Sign(kickSpin.y);
+        counterSpinEnabled = enableCounterSpin;
     }
 
     private void ApplyCounterSpin()
@@ -81,18 +77,6 @@ public class BallController : MonoBehaviour
 
     }
 
-    private void ResetBall()
-    {
-        simulation.ResetTo(startPosition);
-        transform.position = startPosition;
-        hasBeenShot = false;
-
-        if (ballTrail != null)
-        {
-            ballTrail.Clear();
-        }
-    }
-
     private void OnGUI()
     {
         if (debugTextStyle == null)
@@ -100,6 +84,6 @@ public class BallController : MonoBehaviour
             debugTextStyle = new GUIStyle(GUI.skin.label) {fontSize = 32};
         }
         
-        GUI.Label(new Rect(20, 20, 400, 50), $"Spin: {simulation.Spin.y:F1}");
+        GUI.Label(new Rect(20, 20, 400, 50), $"Spin: {simulation.Spin.y:F1}", debugTextStyle);
     }
 }

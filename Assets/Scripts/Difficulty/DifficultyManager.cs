@@ -7,20 +7,30 @@ public class DifficultyManager : MonoBehaviour
 
     private int currentLevelIndex;
     private GUIStyle debugTextStyle;
-    
-    public DifficultyLevel CurrentLevel => levels[currentLevelIndex];
-    public bool IsOnLastLevel => currentLevelIndex == levels.Length - 1;
 
-    public void AdvanceToNextLevel()
+    public DifficultyLevel CurrentLevel
     {
-        if (!IsOnLastLevel)
+        get
         {
-            currentLevelIndex++;
+            CampaignManager campaign = CampaignManager.Instance;
+
+            if (campaign != null && !campaign.IsSeasonFinished)
+            {
+                return campaign.CurrentDay.difficulty;
+            }
+
+            return levels[currentLevelIndex];
         }
     }
 
     private void Update()
     {
+
+        if (CampaignManager.Instance != null)
+        {
+            return;
+        }
+        
         //Just For DEBUG Press 1.2.3 to switch levels
         for (int levelIndex = 0; levelIndex < levels.Length && levelIndex < 9; levelIndex++)
         {

@@ -1,6 +1,6 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public class AttemptSequence : MonoBehaviour
 {
@@ -10,32 +10,33 @@ public class AttemptSequence : MonoBehaviour
         Passing,
         Shooting,
         ShowingResult,
-        LevelOver,
+        MatchOver,
         SeasonOver
     }
 
-    [Header("References")] 
-    [SerializeField] private BallController ball;
+    [Header("References")] [SerializeField]
+    private BallController ball;
+
     [SerializeField] private DifficultyManager difficulty;
     [SerializeField] private Transform passer;
     [SerializeField] private Transform lessley;
     [SerializeField] private GoalKeeperController goalkeeper;
     [SerializeField] private Collider goalZone;
 
-    [Header("Lessley shot")] 
-    [SerializeField] private ShotType[] shotTypes;
+    [Header("Lessley shot")] [SerializeField]
+    private ShotType[] shotTypes;
+
     [SerializeField] private Transform[] goalTargetZones;
 
-    [Header("Pass")] 
-    [SerializeField] private float passSpeed = 15f;
+    [Header("Pass")] [SerializeField] private float passSpeed = 15f;
     [SerializeField] private float receiveRadius = 1f;
     [SerializeField] private float reciveDistanceInFront = 0.6f;
 
-    [Header("Result")] 
-    [SerializeField] private float maxShotTime = 4f;
+    [Header("Result")] [SerializeField] private float maxShotTime = 4f;
     [SerializeField] private float ballStoppedSpeed = 0.5f;
     [SerializeField] private float resultDisplayTime = 2f;
-    
+
+    private CampaignManager campaign;
     private AttemptState currentState = AttemptState.WaitingToStart;
     private ShotType currentShotType;
     private Transform currentTargetZone;
@@ -48,21 +49,30 @@ public class AttemptSequence : MonoBehaviour
     private int savesThisLevel;
     private int goalsThisLevel;
 
-    private readonly List<int> savesPerLevel = new List<int>();
-    
     private GUIStyle debugTextStyle;
     private GUIStyle resultTextStyle;
-    
-    public IReadOnlyList<int> SavesPerLevel => savesPerLevel;
+
 
     private void Start()
     {
+        campaign = CampaignManager.Instance;
+        if (campaign != null && campaign.IsSeasonFinished)
+        {
+            currentState = AttemptState.SeasonOver;
+            return;
+        }
+
         PrepareAttempt();
     }
 
     private void Update()
     {
-        if (Keyboard.current.rKey.wasPressedThisFrame && currentState != AttemptState.SeasonOver)
+
+        bool canRestartAttempt = currentState == AttemptState.WaitingToStart
+                                 || currentState == AttemptState.Passing
+                                 || currentState == AttemptState.Shooting;
+
+        if (Keyboard.current.rKey.wasPressedThisFrame && canRestartAttempt)
         {
             PrepareAttempt();
             return;
@@ -77,20 +87,22 @@ public class AttemptSequence : MonoBehaviour
                 }
 
                 break;
-            
+
             case AttemptState.ShowingResult:
                 resultTimer -= Time.deltaTime;
                 if (resultTimer <= 0f)
                 {
                     GoToNextAttemptOrEndLevel();
                 }
+
                 break;
-            
-            case AttemptState.LevelOver:
+
+            case AttemptState.MatchOver:
                 if (Keyboard.current.spaceKey.wasPressedThisFrame)
                 {
-                    StartNextLevel();
+                    GoToNextDay();
                 }
+
                 break;
         }
     }
@@ -108,202 +120,195 @@ public class AttemptSequence : MonoBehaviour
     }
 
     private void PrepareAttempt()
+    {
+        ball.PlaceAt(GetPasserBallPosition());
+        goalkeeper.ResetPosition();
+        currentState = AttemptState.WaitingToStart;
+        currentShotType = null;
+    }
+
+    private void PlayPass()
+    {
+        Vector3 passVelocity = ShotAimSolver.SolveLaunchVelocity(
+            ball.Settings,
+            ball.Position,
+            GetReceivePoint(),
+            passSpeed,
+            Vector3.zero,
+            Time.fixedDeltaTime);
+
+        ball.Kick(passVelocity, Vector3.zero, enableCounterSpin: false);
+        currentState = AttemptState.Passing;
+    }
+
+    private void TakeShot()
+    {
+        currentShotType = shotTypes[Random.Range(0, shotTypes.Length)];
+        currentTargetZone = goalTargetZones[Random.Range(0, goalTargetZones.Length)];
+
+        DifficultyLevel level = difficulty.CurrentLevel;
+        float shotSpeed = currentShotType.shotSpeed * level.shotSpeedMultiplier;
+        float sideSpin = currentShotType.sideSpin * level.shotSpinMultiplier;
+
+        float spinDirection = Random.value < 0.5f ? -1f : 1f;
+        Vector3 shotSpin = Vector3.up * (sideSpin * spinDirection);
+
+        Vector3 launchVelocity = ShotAimSolver.SolveLaunchVelocity(
+            ball.Settings,
+            ball.Position,
+            currentTargetZone.position,
+            shotSpeed,
+            shotSpin,
+            Time.fixedDeltaTime);
+
+        ball.Kick(launchVelocity, shotSpin, enableCounterSpin: true);
+        goalkeeper.StartTrackingBall();
+
+        shotTimer = 0f;
+        currentState = AttemptState.Shooting;
+    }
+
+    private void CheckShotResult()
+    {
+        shotTimer += Time.fixedDeltaTime;
+
+        if (goalZone.bounds.Contains(ball.Position))
         {
-            ball.PlaceAt(GetPasserBallPosition());
-            goalkeeper.ResetPosition();
-            currentState = AttemptState.WaitingToStart;
-            currentShotType = null;
+            FinishAttempt(wasGoal: true);
+            return;
         }
 
-        private void PlayPass()
-        {
-            Vector3 passVelocity = ShotAimSolver.SolveLaunchVelocity(
-                ball.Settings,
-                ball.Position,
-                GetReceivePoint(),
-                passSpeed,
-                Vector3.zero,
-                Time.fixedDeltaTime);
+        bool ballHasStopped = shotTimer > 0.5f && ball.Velocity.magnitude < ballStoppedSpeed;
+        bool shotTookTooLong = shotTimer > maxShotTime;
 
-            ball.Kick(passVelocity, Vector3.zero, enableCounterSpin: false);
-            currentState = AttemptState.Passing;
+        if (ballHasStopped || shotTookTooLong)
+        {
+            FinishAttempt(wasGoal: false);
+        }
+    }
+
+    private void FinishAttempt(bool wasGoal)
+    {
+        lastAttemptWasGoal = wasGoal;
+        attemptsPlayed++;
+        if (wasGoal)
+        {
+            goalsThisLevel++;
+        }
+        else
+        {
+            savesThisLevel++;
         }
 
-        private void TakeShot()
+        if (campaign != null)
         {
-            currentShotType = shotTypes[Random.Range(0, shotTypes.Length)];
-            currentTargetZone = goalTargetZones[Random.Range(0, goalTargetZones.Length)];
-
-            DifficultyLevel level = difficulty.CurrentLevel;
-            float shotSpeed = currentShotType.shotSpeed * level.shotSpeedMultiplier;
-            float sideSpin = currentShotType.sideSpin * level.shotSpinMultiplier;
-
-            float spinDirection = Random.value < 0.5f ? -1f : 1f;
-            Vector3 shotSpin = Vector3.up * (sideSpin * spinDirection);
-
-            Vector3 launchVelocity = ShotAimSolver.SolveLaunchVelocity(
-                ball.Settings,
-                ball.Position,
-                currentTargetZone.position,
-                shotSpeed,
-                shotSpin,
-                Time.fixedDeltaTime);
-
-            ball.Kick(launchVelocity, shotSpin, enableCounterSpin: true);
-            goalkeeper.StartTrackingBall();
-
-            shotTimer = 0f;
-            currentState = AttemptState.Shooting;
+            campaign.State.RecordLessleyShot(wasGoal);
         }
 
-        private void CheckShotResult()
+        resultTimer = resultDisplayTime;
+        currentState = AttemptState.ShowingResult;
+    }
+
+    private void GoToNextAttemptOrEndLevel()
+    {
+        if (attemptsPlayed < difficulty.CurrentLevel.attemptsInLevel)
         {
-            shotTimer += Time.fixedDeltaTime;
-
-            if (goalZone.bounds.Contains(ball.Position))
-            {
-                FinishAttempt(wasGoal: true);
-                return;
-            }
-
-            bool ballHasStopped = shotTimer > 0.5f && ball.Velocity.magnitude < ballStoppedSpeed;
-            bool shotTookTooLong = shotTimer > maxShotTime;
-
-            if (ballHasStopped || shotTookTooLong)
-            {
-                FinishAttempt(wasGoal : false);
-            }
-        }
-
-        private void FinishAttempt(bool wasGoal)
-        {
-            lastAttemptWasGoal = wasGoal;
-            attemptsPlayed++;
-            if (wasGoal)
-            {
-                goalsThisLevel++;
-            }
-            else
-            {
-                savesThisLevel++;
-            }
-
-            resultTimer = resultDisplayTime;
-            currentState = AttemptState.ShowingResult;
-        }
-
-        private void GoToNextAttemptOrEndLevel()
-        {
-            if (attemptsPlayed < difficulty.CurrentLevel.attemptsInLevel)
-            {
-                PrepareAttempt();
-                return;
-            }
-            
-            savesPerLevel.Add(savesThisLevel);
-            currentState = difficulty.IsOnLastLevel
-                ? AttemptState.SeasonOver
-                : AttemptState.LevelOver;
-        }
-
-        private void StartNextLevel()
-        {
-            difficulty.AdvanceToNextLevel();
-
-            attemptsPlayed = 0;
-            savesThisLevel = 0;
-            goalsThisLevel = 0;
             PrepareAttempt();
+            return;
         }
 
-        private int GetTotalSaves()
+        currentState = AttemptState.MatchOver;
+    }
+
+    private void GoToNextDay()
+    {
+        if (campaign != null)
         {
-            int totalSaves = 0;
-            foreach (int levelSaves in savesPerLevel)
+            campaign.CompleteCurrentDay();
+        }
+        else
+        {
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        }
+    }
+
+    private bool IsBallAtLessley()
+    {
+        return Vector3.Distance(ball.Position, GetReceivePoint()) <= receiveRadius;
+    }
+
+    private Vector3 GetPasserBallPosition()
+    {
+        Vector3 directionToLessley = GetFlatDirection(passer.position, lessley.position);
+        Vector3 ballSpot = passer.position + directionToLessley * 0.6f;
+        ballSpot.y = ball.Settings.ballRadius;
+        return ballSpot;
+    }
+
+    private Vector3 GetReceivePoint()
+    {
+        Vector3 directionToPasser = GetFlatDirection(lessley.position, passer.position);
+        Vector3 recivePoint = lessley.position + directionToPasser * reciveDistanceInFront;
+        recivePoint.y = ball.Settings.ballRadius;
+        return recivePoint;
+    }
+
+    private static Vector3 GetFlatDirection(Vector3 from, Vector3 to)
+    {
+        Vector3 direction = to - from;
+        direction.y = 0f;
+        return direction.normalized;
+    }
+
+    private void OnGUI()
+    {
+        if (debugTextStyle == null)
+        {
+            debugTextStyle = new GUIStyle(GUI.skin.label) { fontSize = 32 };
+            resultTextStyle = new GUIStyle(GUI.skin.label)
             {
-                totalSaves += levelSaves;
-            }
-            return totalSaves;
-        }
-
-        private bool IsBallAtLessley()
-        {
-            return Vector3.Distance(ball.Position, GetReceivePoint()) <= receiveRadius;
-        }
-        
-        private Vector3 GetPasserBallPosition()
-        {
-            Vector3 directionToLessley = GetFlatDirection(passer.position, lessley.position);
-            Vector3 ballSpot = passer.position + directionToLessley * 0.6f;
-            ballSpot.y = ball.Settings.ballRadius;
-            return ballSpot;
-        }
-
-        private Vector3 GetReceivePoint()
-        {
-            Vector3 directionToPasser = GetFlatDirection(lessley.position, passer.position);
-            Vector3 recivePoint = lessley.position + directionToPasser * reciveDistanceInFront;
-            recivePoint.y = ball.Settings.ballRadius;
-            return recivePoint;
-        }
-
-        private static Vector3 GetFlatDirection(Vector3 from, Vector3 to)
-        {
-            Vector3 direction = to - from;
-            direction.y = 0f;
-            return direction.normalized;
-        }
-
-        private void OnGUI()
-        {
-            if (debugTextStyle == null)
-            {
-                debugTextStyle = new GUIStyle(GUI.skin.label) { fontSize = 32 };
-                resultTextStyle = new GUIStyle(GUI.skin.label)
-                {
-                    fontSize = 96,
-                    fontStyle = FontStyle.Bold,
-                    alignment = TextAnchor.MiddleCenter
-                };
-            }
-
-            string attemptText = currentState switch
-            {
-                AttemptState.WaitingToStart => "Press Space to start",
-                AttemptState.Passing => "Pass To Lessley",
-                _ => $"{currentShotType.displayName} -> {currentTargetZone.name}"
+                fontSize = 96,
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleCenter
             };
-            GUI.Label(new Rect(20, 70,1000, 50), attemptText, debugTextStyle);
-
-            int totalAttempts = difficulty.CurrentLevel.attemptsInLevel;
-            GUI.Label(
-                new Rect(20,170,1000,50),
-                $"Attempt {Mathf.Min(attemptsPlayed + 1, totalAttempts)}/{totalAttempts} Saved: {savesThisLevel} Goals: {goalsThisLevel}",
-                debugTextStyle);
-
-            Rect centerRect = new Rect(0,Screen.height * 0.3f, Screen.width, 300);
-
-            switch (currentState)
-            {
-                case AttemptState.ShowingResult:
-                    GUI.Label(centerRect, lastAttemptWasGoal ? "GOAL!!!"  : "SAVED!!!", resultTextStyle);
-                    break;
-                
-                case AttemptState.LevelOver:
-                    GUI.Label(
-                        centerRect,
-                        $"LEVEL OVER \n You stopped {savesThisLevel} of {totalAttempts}\nSpace for next level",
-                        resultTextStyle);
-                    break;
-                
-                case AttemptState.SeasonOver:
-                    GUI.Label(
-                        centerRect,
-                        $"SEASON OVER\nTotal stopped: {GetTotalSaves()}",
-                        resultTextStyle);
-                    break;
-                    
-            }
-
         }
+
+        Rect centreRect = new Rect(0, Screen.height * 0.3f, Screen.width, 300);
+        if (currentState == AttemptState.SeasonOver)
+        {
+            string seasonText = campaign != null
+                ? $"SEASON OVER\nLessley Scored {campaign.State.LessleyGoals} of {campaign.State.LessleyShots}"
+                : "SEASON OVER";
+
+            GUI.Label(centreRect, seasonText, resultTextStyle);
+            return;
+        }
+
+        string attemptText = currentState switch
+        {
+            AttemptState.WaitingToStart => "Press Space to start",
+            AttemptState.Passing => "Pass To Lessley",
+            AttemptState.Shooting => $"{currentShotType.displayName} -> {currentTargetZone.name}",
+            _ => ""
+        };
+        GUI.Label(new Rect(20, 70, 1000, 50), attemptText, debugTextStyle);
+
+        int totalAttempts = difficulty.CurrentLevel.attemptsInLevel;
+        GUI.Label(
+            new Rect(20, 170, 1000, 50),
+            $"Attempt {Mathf.Min(attemptsPlayed + 1, totalAttempts)}/{totalAttempts} Saved: {savesThisLevel} Goals: {goalsThisLevel}",
+            debugTextStyle);
+
+        if (currentState == AttemptState.ShowingResult)
+        {
+            GUI.Label(centreRect, lastAttemptWasGoal ? "GOAL!!!" : "SAVED", resultTextStyle);
+        }
+        else if (currentState == AttemptState.MatchOver)
+        {
+            GUI.Label(
+                centreRect,
+                $"MATCH OVER!!\nYou Stopped {savesThisLevel}  of {totalAttempts}\nSpace for next day",
+                resultTextStyle);
+        }
+    }
 }

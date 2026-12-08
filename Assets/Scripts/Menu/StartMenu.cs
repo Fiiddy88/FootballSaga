@@ -1,7 +1,9 @@
+using TMPro;
 using UnityEngine;
 
 public class StartMenu : MonoBehaviour
 {
+    [SerializeField] private TMP_Text titleText;
     [SerializeField] private GameObject mainPanel;
     [SerializeField] private GameObject optionsPanel;
 
@@ -9,6 +11,8 @@ public class StartMenu : MonoBehaviour
     {
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+
+        titleText.text = LastEndingStorage.GetGameTitle();
 
         ShowMainPanel();
     }

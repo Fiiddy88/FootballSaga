@@ -834,6 +834,7 @@ MonoBehaviour:
   ballTrail: {fileID: 627026355}
   difficulty: {fileID: 1136124298}
   maxSpin: 40
+  mouseDeadzonePixels: 2
 --- !u!96 &627026355
 TrailRenderer:
   serializedVersion: 4
@@ -1404,6 +1405,7 @@ MonoBehaviour:
   rightDiveTarget: {fileID: 1997820469}
   diveSpeed: 5
   reactionDelay: 0.2
+  beatenMissDistance: 1.2
 --- !u!1 &1016619897
 GameObject:
   m_ObjectHideFlags: 0
@@ -1587,13 +1589,9 @@ MonoBehaviour:
   goalZone: {fileID: 2103610751}
   shotTypes:
   - {fileID: 11400000, guid: 5bcb6ed7673ac2d47a7bc074862ced77, type: 2}
-  - {fileID: 11400000, guid: 12bd2930e52aa884a8ec80d34449d09b, type: 2}
   goalTargetZones:
-  - {fileID: 1713419351}
-  - {fileID: 1976497013}
   - {fileID: 94429190}
   - {fileID: 527136535}
-  - {fileID: 1973210160}
   passSpeed: 15
   receiveRadius: 1
   reciveDistanceInFront: 0.6

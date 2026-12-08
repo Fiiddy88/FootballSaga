@@ -665,6 +665,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EndingMenu
   titleText: {fileID: 1875913423}
   summaryText: {fileID: 1295791677}
+  endingTexts:
+  - ending: 0
+    title: FORGOTTEN
+    description: 'Lessley is the greatest player of all time.
+
+      Ronald who? Nobody remembers you'
+  - ending: 1
+    title: THE NEW GOAT
+    description: 'Ronald is the greatest player of all time.
+
+      Lessley can only watch from the stands.'
+  - ending: 2
+    title: THE PEOPLES CHAMP
+    description: 'Lessley wins the greatest of all time award...
+
+      but the fans chose Ronald.'
+  - ending: 3
+    title: I LOVE LESSLEY
+    description: You can deny it anymore, Lessley is the greatest of all time, and you are forgotten.\nMaybe you were a fan all along?"
+  forceEnding: 1
+  forcedEnding: 1
 --- !u!1 &1295791675
 GameObject:
   m_ObjectHideFlags: 0
@@ -699,8 +720,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 1400, y: 200}
+  m_AnchoredPosition: {x: 0, y: -20}
+  m_SizeDelta: {x: 1400, y: 450}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1295791677
 MonoBehaviour:
@@ -749,8 +770,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 44
-  m_fontSizeBase: 44
+  m_fontSize: 36
+  m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18

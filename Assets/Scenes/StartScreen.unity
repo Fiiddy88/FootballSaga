@@ -379,6 +379,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d4cd2bf76aaaf66499576085fdc71725, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StartMenu
+  titleText: {fileID: 1839846792}
   mainPanel: {fileID: 456216055}
   optionsPanel: {fileID: 1126854581}
 --- !u!4 &331020860

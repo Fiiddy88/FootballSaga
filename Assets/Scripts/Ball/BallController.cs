@@ -17,6 +17,7 @@ public class BallController : MonoBehaviour
 
     public BallSettings Settings => settings;
     public Vector3 Position => simulation.Position;
+    public Vector3 Velocity => simulation.Velocity;
 
     private void Awake()
     {
@@ -48,6 +49,7 @@ public class BallController : MonoBehaviour
         simulation.ResetTo(newPosition);
         transform.position = newPosition;
         counterSpinEnabled = false;
+        
         if (ballTrail != null)
         {
             ballTrail.Clear();

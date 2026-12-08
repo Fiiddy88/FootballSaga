@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -7,7 +8,10 @@ public class AttemptSequence : MonoBehaviour
     {
         WaitingToStart,
         Passing,
-        Shooting
+        Shooting,
+        ShowingResult,
+        LevelOver,
+        SeasonOver
     }
 
     [Header("References")] 
@@ -16,6 +20,7 @@ public class AttemptSequence : MonoBehaviour
     [SerializeField] private Transform passer;
     [SerializeField] private Transform lessley;
     [SerializeField] private GoalKeeperController goalkeeper;
+    [SerializeField] private Collider goalZone;
 
     [Header("Lessley shot")] 
     [SerializeField] private ShotType[] shotTypes;
@@ -25,11 +30,30 @@ public class AttemptSequence : MonoBehaviour
     [SerializeField] private float passSpeed = 15f;
     [SerializeField] private float receiveRadius = 1f;
     [SerializeField] private float reciveDistanceInFront = 0.6f;
+
+    [Header("Result")] 
+    [SerializeField] private float maxShotTime = 4f;
+    [SerializeField] private float ballStoppedSpeed = 0.5f;
+    [SerializeField] private float resultDisplayTime = 2f;
     
     private AttemptState currentState = AttemptState.WaitingToStart;
     private ShotType currentShotType;
     private Transform currentTargetZone;
+
+    private float shotTimer;
+    private float resultTimer;
+    private bool lastAttemptWasGoal;
+
+    private int attemptsPlayed;
+    private int savesThisLevel;
+    private int goalsThisLevel;
+
+    private readonly List<int> savesPerLevel = new List<int>();
+    
     private GUIStyle debugTextStyle;
+    private GUIStyle resultTextStyle;
+    
+    public IReadOnlyList<int> SavesPerLevel => savesPerLevel;
 
     private void Start()
     {
@@ -38,15 +62,36 @@ public class AttemptSequence : MonoBehaviour
 
     private void Update()
     {
-        if (Keyboard.current.rKey.wasPressedThisFrame)
+        if (Keyboard.current.rKey.wasPressedThisFrame && currentState != AttemptState.SeasonOver)
         {
             PrepareAttempt();
             return;
         }
 
-        if (currentState == AttemptState.WaitingToStart && Keyboard.current.spaceKey.wasPressedThisFrame)
+        switch (currentState)
         {
-            PlayPass();
+            case AttemptState.WaitingToStart:
+                if (Keyboard.current.spaceKey.wasPressedThisFrame)
+                {
+                    PlayPass();
+                }
+
+                break;
+            
+            case AttemptState.ShowingResult:
+                resultTimer -= Time.deltaTime;
+                if (resultTimer <= 0f)
+                {
+                    GoToNextAttemptOrEndLevel();
+                }
+                break;
+            
+            case AttemptState.LevelOver:
+                if (Keyboard.current.spaceKey.wasPressedThisFrame)
+                {
+                    StartNextLevel();
+                }
+                break;
         }
     }
 
@@ -55,6 +100,10 @@ public class AttemptSequence : MonoBehaviour
         if (currentState == AttemptState.Passing && IsBallAtLessley())
         {
             TakeShot();
+        }
+        else if (currentState == AttemptState.Shooting)
+        {
+            CheckShotResult();
         }
     }
 
@@ -102,7 +151,79 @@ public class AttemptSequence : MonoBehaviour
 
             ball.Kick(launchVelocity, shotSpin, enableCounterSpin: true);
             goalkeeper.StartTrackingBall();
+
+            shotTimer = 0f;
             currentState = AttemptState.Shooting;
+        }
+
+        private void CheckShotResult()
+        {
+            shotTimer += Time.fixedDeltaTime;
+
+            if (goalZone.bounds.Contains(ball.Position))
+            {
+                FinishAttempt(wasGoal: true);
+                return;
+            }
+
+            bool ballHasStopped = shotTimer > 0.5f && ball.Velocity.magnitude < ballStoppedSpeed;
+            bool shotTookTooLong = shotTimer > maxShotTime;
+
+            if (ballHasStopped || shotTookTooLong)
+            {
+                FinishAttempt(wasGoal : false);
+            }
+        }
+
+        private void FinishAttempt(bool wasGoal)
+        {
+            lastAttemptWasGoal = wasGoal;
+            attemptsPlayed++;
+            if (wasGoal)
+            {
+                goalsThisLevel++;
+            }
+            else
+            {
+                savesThisLevel++;
+            }
+
+            resultTimer = resultDisplayTime;
+            currentState = AttemptState.ShowingResult;
+        }
+
+        private void GoToNextAttemptOrEndLevel()
+        {
+            if (attemptsPlayed < difficulty.CurrentLevel.attemptsInLevel)
+            {
+                PrepareAttempt();
+                return;
+            }
+            
+            savesPerLevel.Add(savesThisLevel);
+            currentState = difficulty.IsOnLastLevel
+                ? AttemptState.SeasonOver
+                : AttemptState.LevelOver;
+        }
+
+        private void StartNextLevel()
+        {
+            difficulty.AdvanceToNextLevel();
+
+            attemptsPlayed = 0;
+            savesThisLevel = 0;
+            goalsThisLevel = 0;
+            PrepareAttempt();
+        }
+
+        private int GetTotalSaves()
+        {
+            int totalSaves = 0;
+            foreach (int levelSaves in savesPerLevel)
+            {
+                totalSaves += levelSaves;
+            }
+            return totalSaves;
         }
 
         private bool IsBallAtLessley()
@@ -138,6 +259,12 @@ public class AttemptSequence : MonoBehaviour
             if (debugTextStyle == null)
             {
                 debugTextStyle = new GUIStyle(GUI.skin.label) { fontSize = 32 };
+                resultTextStyle = new GUIStyle(GUI.skin.label)
+                {
+                    fontSize = 96,
+                    fontStyle = FontStyle.Bold,
+                    alignment = TextAnchor.MiddleCenter
+                };
             }
 
             string attemptText = currentState switch
@@ -146,7 +273,37 @@ public class AttemptSequence : MonoBehaviour
                 AttemptState.Passing => "Pass To Lessley",
                 _ => $"{currentShotType.displayName} -> {currentTargetZone.name}"
             };
-        
             GUI.Label(new Rect(20, 70,1000, 50), attemptText, debugTextStyle);
+
+            int totalAttempts = difficulty.CurrentLevel.attemptsInLevel;
+            GUI.Label(
+                new Rect(20,170,1000,50),
+                $"Attempt {Mathf.Min(attemptsPlayed + 1, totalAttempts)}/{totalAttempts} Saved: {savesThisLevel} Goals: {goalsThisLevel}",
+                debugTextStyle);
+
+            Rect centerRect = new Rect(0,Screen.height * 0.3f, Screen.width, 300);
+
+            switch (currentState)
+            {
+                case AttemptState.ShowingResult:
+                    GUI.Label(centerRect, lastAttemptWasGoal ? "GOAL!!!"  : "SAVED!!!", resultTextStyle);
+                    break;
+                
+                case AttemptState.LevelOver:
+                    GUI.Label(
+                        centerRect,
+                        $"LEVEL OVER \n You stopped {savesThisLevel} of {totalAttempts}\nSpace for next level",
+                        resultTextStyle);
+                    break;
+                
+                case AttemptState.SeasonOver:
+                    GUI.Label(
+                        centerRect,
+                        $"SEASON OVER\nTotal stopped: {GetTotalSaves()}",
+                        resultTextStyle);
+                    break;
+                    
+            }
+
         }
 }

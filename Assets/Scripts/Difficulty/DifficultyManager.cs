@@ -9,6 +9,15 @@ public class DifficultyManager : MonoBehaviour
     private GUIStyle debugTextStyle;
     
     public DifficultyLevel CurrentLevel => levels[currentLevelIndex];
+    public bool IsOnLastLevel => currentLevelIndex == levels.Length - 1;
+
+    public void AdvanceToNextLevel()
+    {
+        if (!IsOnLastLevel)
+        {
+            currentLevelIndex++;
+        }
+    }
 
     private void Update()
     {

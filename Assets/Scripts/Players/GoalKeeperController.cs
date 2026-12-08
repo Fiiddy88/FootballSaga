@@ -1,4 +1,6 @@
+using Unity.Mathematics;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 public class GoalKeeperController : MonoBehaviour
 {
@@ -10,9 +12,12 @@ public class GoalKeeperController : MonoBehaviour
     [SerializeField] private float diveSpeed = 5f;
     [SerializeField] private float reactionDelay = 0.2f;
 
+    [SerializeField] private float beatenMissDistance = 1.2f;
+
     private Vector3 startPosition;
+    private Vector3 beatenDivePosition;
     private float reactionTimer;
-    private bool isTracking;
+    private bool isActive;
 
     private void Awake()
     {
@@ -21,7 +26,7 @@ public class GoalKeeperController : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (!isTracking)
+        if (!isActive)
         {
             return;
         }
@@ -32,7 +37,9 @@ public class GoalKeeperController : MonoBehaviour
             return;
         }
 
-        Vector3 targetPosition = GetClosestPointOnReach(ball.Position);
+        Vector3 targetPosition = ball.PlayerHasInterfered
+            ? GetClosestPointOnReach(ball.Position)
+            : beatenDivePosition;
 
         transform.position = Vector3.MoveTowards(
             transform.position,
@@ -44,13 +51,39 @@ public class GoalKeeperController : MonoBehaviour
     public void ResetPosition()
     {
         transform.position = startPosition;
-        isTracking = false;
+        isActive = false;
     }
 
-    public void StartTrackingBall()
+    public void StartShot(Vector3 shotTargetPoint)
     {
+        beatenDivePosition = GetBeatenDivePosition(shotTargetPoint);
         reactionTimer = reactionDelay;
-        isTracking = true;
+        isActive = true;
+    }
+
+    private Vector3 GetBeatenDivePosition(Vector3 shotTargetPoint)
+    {
+        Vector3 targetOnReach = GetClosestPointOnReach(shotTargetPoint);
+        Vector3 reachDirection = GetReachDirection();
+
+        float keeperOffsetFromShot = Vector3.Dot(startPosition - targetOnReach, reachDirection);
+
+        if (Mathf.Abs(keeperOffsetFromShot) < beatenMissDistance)
+        {
+            Transform wrongSide = Random.value < 0.5f ? leftDiveTarget : rightDiveTarget;
+            return GetClosestPointOnReach(wrongSide.position);
+        }
+
+        float sideKeeperIsOn = Mathf.Sign(keeperOffsetFromShot);
+        Vector3 justShort = targetOnReach + reachDirection *(sideKeeperIsOn * beatenMissDistance);
+        return GetClosestPointOnReach(justShort);
+    }
+
+    private Vector3 GetReachDirection()
+    {
+        Vector3 reachDirection = rightDiveTarget.position - leftDiveTarget.position;
+        reachDirection.y = 0f;
+        return reachDirection.normalized;
     }
 
     private Vector3 GetClosestPointOnReach(Vector3 ballposition)

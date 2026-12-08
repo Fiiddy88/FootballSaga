@@ -12,4 +12,44 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8631bc74d359a2c479b4cf499fc8f379, type: 3}
   m_Name: Season
   m_EditorClassIdentifier: Assembly-CSharp::SeasonData
-  days: []
+  days:
+  - displayName: Day 1
+    dayType: 0
+    competitionName: League Game
+    difficulty: {fileID: 11400000, guid: 9a7a4d886354b6d43ac3840c1eb24f39, type: 2}
+  - displayName: Day 2
+    dayType: 0
+    competitionName: League Game
+    difficulty: {fileID: 11400000, guid: 9a7a4d886354b6d43ac3840c1eb24f39, type: 2}
+  - displayName: Day 3
+    dayType: 1
+    competitionName: PooPoo Cup - Group Stage
+    difficulty: {fileID: 11400000, guid: 09c53622abf942046969479eba10b60f, type: 2}
+  - displayName: Day 4
+    dayType: 0
+    competitionName: League Game
+    difficulty: {fileID: 11400000, guid: 09c53622abf942046969479eba10b60f, type: 2}
+  - displayName: Day 5
+    dayType: 0
+    competitionName: League Game
+    difficulty: {fileID: 11400000, guid: 09c53622abf942046969479eba10b60f, type: 2}
+  - displayName: Day 6
+    dayType: 1
+    competitionName: TITLE MATCH
+    difficulty: {fileID: 11400000, guid: 272558c9d90963d4d8675f81cc6e84c5, type: 2}
+  - displayName: Day 7
+    dayType: 0
+    competitionName: League Game
+    difficulty: {fileID: 11400000, guid: 272558c9d90963d4d8675f81cc6e84c5, type: 2}
+  - displayName: Day 8
+    dayType: 0
+    competitionName: League Game
+    difficulty: {fileID: 11400000, guid: 272558c9d90963d4d8675f81cc6e84c5, type: 2}
+  - displayName: Day 9
+    dayType: 1
+    competitionName: POOPOO CUP FINAL
+    difficulty: {fileID: 11400000, guid: 272558c9d90963d4d8675f81cc6e84c5, type: 2}
+  - displayName: Day 10
+    dayType: 1
+    competitionName: WORLD CUP
+    difficulty: {fileID: 11400000, guid: 272558c9d90963d4d8675f81cc6e84c5, type: 2}

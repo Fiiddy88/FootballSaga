@@ -9,15 +9,19 @@ public class BallController : MonoBehaviour
     
     [Header("Counter-Spin")] 
     [SerializeField] private float maxSpin = 60f;
+    [SerializeField] private float mouseDeadzonePixels = 2f;
+    
 
     private BallSimulation simulation;
     private bool counterSpinEnabled;
     private float shotSpinDirection;
+    private float playerSpinThisShot;
     private GUIStyle debugTextStyle;
 
     public BallSettings Settings => settings;
     public Vector3 Position => simulation.Position;
     public Vector3 Velocity => simulation.Velocity;
+    public bool PlayerHasInterfered => playerSpinThisShot != 0f;
 
     private void Awake()
     {
@@ -49,6 +53,7 @@ public class BallController : MonoBehaviour
         simulation.ResetTo(newPosition);
         transform.position = newPosition;
         counterSpinEnabled = false;
+        playerSpinThisShot = 0f;
         
         if (ballTrail != null)
         {
@@ -61,21 +66,27 @@ public class BallController : MonoBehaviour
         simulation.Kick(kickVelocity, kickSpin);
         shotSpinDirection = Mathf.Sign(kickSpin.y);
         counterSpinEnabled = enableCounterSpin;
+        playerSpinThisShot = 0f;
     }
 
     private void ApplyCounterSpin()
     {
         float mouseHorizontalMovment = Mouse.current.delta.ReadValue().x;
+        if (Mathf.Abs(mouseHorizontalMovment) <= mouseDeadzonePixels)
+        {
+            return;
+        }
         float spinPerPixel = difficulty.CurrentLevel.counterSpinPerMousePixel;
         float spinChange = mouseHorizontalMovment * spinPerPixel;
 
         bool swipeHelpsTheCurve = Mathf.Sign(spinChange) == shotSpinDirection;
-        if (spinChange == 0f || swipeHelpsTheCurve)
+        if (swipeHelpsTheCurve)
         {
             return;
         }
         
         simulation.AddSpin(Vector3.up * spinChange, maxSpin);
+        playerSpinThisShot += spinChange;
 
     }
 
@@ -86,6 +97,10 @@ public class BallController : MonoBehaviour
             debugTextStyle = new GUIStyle(GUI.skin.label) {fontSize = 32};
         }
         
-        GUI.Label(new Rect(20, 20, 400, 50), $"Spin: {simulation.Spin.y:F1}", debugTextStyle);
+        GUI.Label(
+            new Rect(20, 20, 800, 50),
+            $"Spin: {simulation.Spin.y:F1} (your counter: {playerSpinThisShot:F1})",
+            debugTextStyle);
+        
     }
 }

@@ -162,7 +162,7 @@ public class AttemptSequence : MonoBehaviour
             Time.fixedDeltaTime);
 
         ball.Kick(launchVelocity, shotSpin, enableCounterSpin: true);
-        goalkeeper.StartTrackingBall();
+        goalkeeper.StartShot(currentTargetZone.position);
 
         shotTimer = 0f;
         currentState = AttemptState.Shooting;

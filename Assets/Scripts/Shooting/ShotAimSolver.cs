@@ -2,8 +2,13 @@ using UnityEngine;
 
 public static class ShotAimSolver
 {
-   private const int SolverIterations = 8;
+   private const int SolverIterations = 20;
    private const float MaxPredictionTime = 5f;
+
+   private const float CorrectionStrength = 0.7f;
+   private const float AcceptableMiss = 0.05f;
+   private const float WarningMiss = 0.5f;
+   private const float RaiseAimWhenShort = 0.5f;
 
 
    public static Vector3 SolveLaunchVelocity(
@@ -19,6 +24,8 @@ public static class ShotAimSolver
        goalLineNormal.Normalize();
 
        Vector3 aimPoint = targetPoint;
+       Vector3 bestAimPoint = targetPoint;
+       float bestMissDistance = float.MaxValue;
 
        for (int iteration = 0; iteration < SolverIterations; iteration++)
        {
@@ -31,13 +38,32 @@ public static class ShotAimSolver
 
            if (!reachedGoalLine)
            {
-               break;
+               aimPoint += Vector3.up * RaiseAimWhenShort;
+               continue;
            }
 
            Vector3 aimError = targetPoint - predictedCrossing;
-           aimPoint += aimError;
+           float missDistance = aimError.magnitude;
+
+           if (missDistance < bestMissDistance)
+           {
+               bestMissDistance = missDistance;
+               bestAimPoint = aimPoint;
+           }
+
+           if (missDistance < AcceptableMiss)
+           {
+               break;
+           }
+           
+           aimPoint += aimError * CorrectionStrength;
        }
-       return (aimPoint - startPosition).normalized * shotSpeed;
+
+       if (bestMissDistance > WarningMiss)
+       {
+           Debug.LogWarning($"Aim Solver: Best shot still miss by {bestMissDistance:F2} m");
+       }
+       return (bestAimPoint - startPosition).normalized * shotSpeed;
    }
 
    private static bool TryPredictGoalLineCrossing(

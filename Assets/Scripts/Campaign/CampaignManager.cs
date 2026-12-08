@@ -7,7 +7,11 @@ public class CampaignManager : MonoBehaviour
 
     [SerializeField] private SeasonData season;
 
-    [Header("Scenes")] [SerializeField] private string matchSceneName = "TestScene";
+    [Header("Scenes")] 
+    [SerializeField] private string startSceneName = "StartScreen";
+    [SerializeField] private string matchSceneName = "TestScene";
+    [SerializeField] private string endingSceneName = "Ending";
+    
 
     private GUIStyle debugTextStyle;
 
@@ -29,15 +33,31 @@ public class CampaignManager : MonoBehaviour
         State = new CampaignState();
     }
 
+    public void StartNewCampaign()
+    {
+        State = new CampaignState();
+        SceneManager.LoadScene(matchSceneName);
+    }
+
     public void CompleteCurrentDay()
     {
         State.AdvanceDay();
-        //fix later
-        SceneManager.LoadScene(matchSceneName);
+        string nextScene = IsSeasonFinished ? endingSceneName : matchSceneName;
+        SceneManager.LoadScene(nextScene);
+    }
+
+    public void ReturnToStartScreen()
+    {
+        SceneManager.LoadScene(startSceneName);
     }
 
     private void OnGUI()
     {
+        if (SceneManager.GetActiveScene().name != matchSceneName)
+        {
+            return;
+        }
+        
         if (debugTextStyle == null)
         {
             debugTextStyle = new GUIStyle(GUI.skin.label) { fontSize = 28 };

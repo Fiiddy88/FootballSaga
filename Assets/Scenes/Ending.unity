@@ -119,6 +119,81 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &64933561
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 64933562}
+  - component: {fileID: 64933564}
+  - component: {fileID: 64933563}
+  m_Layer: 5
+  m_Name: BackgroundImage
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &64933562
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 64933561}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 840047518}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &64933563
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 64933561}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &64933564
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 64933561}
+  m_CullTransparentMesh: 1
 --- !u!1 &203844586
 GameObject:
   m_ObjectHideFlags: 0
@@ -258,6 +333,7 @@ GameObject:
   - component: {fileID: 719087737}
   - component: {fileID: 719087736}
   - component: {fileID: 719087735}
+  - component: {fileID: 719087738}
   m_Layer: 5
   m_Name: MenuButton
   m_TagString: Untagged
@@ -361,7 +437,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
+  m_Sprite: {fileID: 649223268058989734, guid: e3cdc6b341cf6564d9a85f4006271dd3, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -379,6 +455,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 719087733}
   m_CullTransparentMesh: 1
+--- !u!114 &719087738
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 719087733}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0597dae8a16a154e939e49513b3dd6c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonHover
+  hoverScale: 1.06
+  scaleSpeed: 12
 --- !u!1 &840047514
 GameObject:
   m_ObjectHideFlags: 0
@@ -474,6 +564,7 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 64933562}
   - {fileID: 1883163489}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -665,26 +756,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EndingMenu
   titleText: {fileID: 1875913423}
   summaryText: {fileID: 1295791677}
+  backgroundImage: {fileID: 64933563}
+  contentGroup: {fileID: 1883163492}
+  delayBeforeText: 1.5
+  fadeDuration: 1
   endingTexts:
   - ending: 0
     title: FORGOTTEN
     description: 'Lessley is the greatest player of all time.
 
       Ronald who? Nobody remembers you'
+    backgroundImage: {fileID: 2058853703806702472, guid: 1d4b3e060a034624d96c5177b4c831de, type: 3}
   - ending: 1
     title: THE NEW GOAT
     description: 'Ronald is the greatest player of all time.
 
       Lessley can only watch from the stands.'
+    backgroundImage: {fileID: -3814427738527154077, guid: dbb4b06029c7d7543a7d586d65454ce2, type: 3}
   - ending: 2
     title: THE PEOPLES CHAMP
     description: 'Lessley wins the greatest of all time award...
 
       but the fans chose Ronald.'
+    backgroundImage: {fileID: 4543119216862413054, guid: 41fe6a51c2bb1e94ebbba52b902730b0, type: 3}
   - ending: 3
     title: I LOVE LESSLEY
     description: You can deny it anymore, Lessley is the greatest of all time, and you are forgotten.\nMaybe you were a fan all along?"
-  forceEnding: 1
+    backgroundImage: {fileID: 1833696571957454260, guid: 5194ab9f4dad57e49969d0c78d6bde32, type: 3}
+  forceEnding: 0
   forcedEnding: 1
 --- !u!1 &1295791675
 GameObject:
@@ -961,8 +1060,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Back to Main Menu
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: dc36b3fdc14f47ebb36fd484a67e268a, type: 2}
-  m_sharedMaterial: {fileID: 2140032, guid: dc36b3fdc14f47ebb36fd484a67e268a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: f0d17b68b98ee5146a958fbe2e017434, type: 2}
+  m_sharedMaterial: {fileID: 6965210313524465574, guid: f0d17b68b98ee5146a958fbe2e017434, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1187,6 +1286,7 @@ GameObject:
   - component: {fileID: 1883163489}
   - component: {fileID: 1883163491}
   - component: {fileID: 1883163490}
+  - component: {fileID: 1883163492}
   m_Layer: 5
   m_Name: Panel
   m_TagString: Untagged
@@ -1229,7 +1329,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.392}
+  m_Color: {r: 0, g: 0, b: 0, a: 0.47058824}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1254,6 +1354,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1883163488}
   m_CullTransparentMesh: 1
+--- !u!225 &1883163492
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1883163488}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -36,14 +36,43 @@ public class CampaignManager : MonoBehaviour
     public void StartNewCampaign()
     {
         State = new CampaignState();
+        SaveSystem.Save(State.ToSaveData());
         SceneManager.LoadScene(matchSceneName);
+    }
+
+    public bool ContinueCampaign()
+    {
+        if (!SaveSystem.TryLoad(out CampaignSaveData saveData))
+        {
+            return false;
+        }
+
+        CampaignState loadedState = CampaignState.FromSaveData(saveData);
+
+        if (loadedState.CurrentDayIndex >= TotalDays)
+        {
+            SaveSystem.DeleteSave();
+            return false;
+        }
+        
+        State = loadedState;
+        SceneManager.LoadScene(matchSceneName);
+        return true;
     }
 
     public void CompleteCurrentDay()
     {
         State.AdvanceDay();
-        string nextScene = IsSeasonFinished ? endingSceneName : matchSceneName;
-        SceneManager.LoadScene(nextScene);
+
+        if (IsSeasonFinished)
+        {
+            SaveSystem.DeleteSave();
+            SceneManager.LoadScene(endingSceneName);
+            return;
+        }
+        
+        SaveSystem.Save(State.ToSaveData());
+        SceneManager.LoadScene(matchSceneName);
     }
 
     public void ReturnToStartScreen()

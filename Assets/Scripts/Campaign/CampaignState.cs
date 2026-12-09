@@ -39,4 +39,36 @@ public class CampaignState
     {
         CurrentDayIndex++;
     }
+
+    public CampaignSaveData ToSaveData()
+    {
+        return new CampaignSaveData
+        {
+            currentDayIndex = CurrentDayIndex,
+            ronaldCurve = RonaldCurve,
+            ronaldPower = RonaldPower,
+            lessleySpeed = LessleySpeed,
+            lessleySpin = LessleySpin,
+            lessleyShots = LessleyShots,
+            lessleyGoals = LessleyGoals,
+            rivalMatchesPlayed = RivalMatchesPlayed,
+            rivalMatchesWon = RivalMatchesWon
+        };
+    }
+
+    public static CampaignState FromSaveData(CampaignSaveData data)
+    {
+        return new CampaignState
+        {
+            CurrentDayIndex = data.currentDayIndex,
+            RonaldCurve = data.ronaldCurve,
+            RonaldPower = data.ronaldPower,
+            LessleySpeed = data.lessleySpeed,
+            LessleySpin = data.lessleySpin,
+            LessleyShots = data.lessleyShots,
+            LessleyGoals = data.lessleyGoals,
+            RivalMatchesPlayed = data.rivalMatchesPlayed,
+            RivalMatchesWon = data.rivalMatchesWon
+        };
+    }
 }

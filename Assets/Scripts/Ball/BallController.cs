@@ -11,7 +11,12 @@ public class BallController : MonoBehaviour
     [SerializeField] private float maxSpin = 60f;
     [SerializeField] private float mouseDeadzonePixels = 2f;
     
-
+    [Header("Net")]
+    [SerializeField] private float netStopDistance = 0.8f;
+    
+    private bool isCaughtInNet;
+    private float netDecleration;
+    
     private BallSimulation simulation;
     private bool counterSpinEnabled;
     private float shotSpinDirection;
@@ -45,7 +50,12 @@ public class BallController : MonoBehaviour
     private void FixedUpdate()
     {
         simulation.Step(Time.fixedDeltaTime);
+        if (isCaughtInNet)
+        {
+            simulation.SlowDownHorizontal(netDecleration * Time.fixedDeltaTime);
+        }
         transform.position = simulation.Position;
+        RotateBallVisual(Time.fixedDeltaTime);
     }
 
     public void PlaceAt(Vector3 newPosition)
@@ -54,6 +64,7 @@ public class BallController : MonoBehaviour
         transform.position = newPosition;
         counterSpinEnabled = false;
         playerSpinThisShot = 0f;
+        isCaughtInNet = false;
         
         if (ballTrail != null)
         {
@@ -69,6 +80,37 @@ public class BallController : MonoBehaviour
         playerSpinThisShot = 0f;
     }
 
+    public void CatchInNet()
+    {
+        Vector3 horizontalVelocity = new Vector3(simulation.Velocity.x, 0f, simulation.Velocity.z);
+        float speed = horizontalVelocity.magnitude;
+
+        isCaughtInNet = true;
+        netDecleration = (speed * speed) / (2f * netStopDistance);
+    }
+
+    private void RotateBallVisual(float deltaTime)
+    {
+        Vector3 angularVelocity = simulation.Spin;
+
+        bool isOnGround = simulation.Position.y <= settings.ballRadius + 0.01f;
+        if (isOnGround)
+        {
+            Vector3 groundVelocity = new Vector3(simulation.Velocity.x, 0f, simulation.Velocity.z);
+            angularVelocity += Vector3.Cross(Vector3.up, groundVelocity) / settings.ballRadius;
+        }
+
+        float angularSpeed = angularVelocity.magnitude;
+        if (angularSpeed < 0.001f)
+        {
+            return;
+        }
+
+        float rotationDegrees = angularSpeed * deltaTime * Mathf.Rad2Deg;
+        Vector3 rotationAxis = angularVelocity / angularSpeed;
+        transform.rotation = Quaternion.AngleAxis(rotationDegrees, rotationAxis) * transform.rotation;
+    }
+
     private void ApplyCounterSpin()
     {
         float mouseHorizontalMovment = Mouse.current.delta.ReadValue().x;
@@ -76,6 +118,7 @@ public class BallController : MonoBehaviour
         {
             return;
         }
+        
         float spinPerPixel = difficulty.CurrentLevel.counterSpinPerMousePixel;
         float spinChange = mouseHorizontalMovment * spinPerPixel;
 

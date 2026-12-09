@@ -174,6 +174,7 @@ public class AttemptSequence : MonoBehaviour
 
         if (goalZone.bounds.Contains(ball.Position))
         {
+            ball.CatchInNet();
             FinishAttempt(wasGoal: true);
             return;
         }

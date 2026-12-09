@@ -1,7 +1,9 @@
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 [System.Serializable]
 public class EndingText
@@ -9,15 +11,24 @@ public class EndingText
     public EndingType ending;
     public string title;
     [TextArea(3, 6)] public string description;
+    public Sprite backgroundImage;
 }
 
 public class EndingMenu : MonoBehaviour
 {
     [SerializeField] private TMP_Text titleText;
     [SerializeField] private TMP_Text summaryText;
+    [SerializeField] private Image  backgroundImage;
 
-    [Header("Ending Text")] [SerializeField]
-    private List<EndingText> endingTexts = new List<EndingText>
+    [Header("Reveal")] 
+    [SerializeField] private CanvasGroup contentGroup;
+
+    [SerializeField] private float delayBeforeText = 1.5f;
+    [SerializeField] private float fadeDuration = 1f;
+    
+
+    [Header("Ending Text")] 
+    [SerializeField] private List<EndingText> endingTexts = new List<EndingText>
     {
         new EndingText
         {
@@ -42,8 +53,7 @@ public class EndingMenu : MonoBehaviour
             ending = EndingType.Secret,
             title = "I LOVE LESSLEY",
             description =
-                "You can't deny it anymore, Lessley is the greatest of all time, and you are forgotten.\\nMaybe you were a fan all along?\""
-        }
+                "You can't deny it anymore, Lessley is the greatest of all time, and you are forgotten.\nMaybe you were a fan all along?"        }
     };
 
     [Header("Debug")]
@@ -55,10 +65,18 @@ public class EndingMenu : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
-        ShowEnding();
+
+        contentGroup.alpha = 0f;
+        contentGroup.interactable = false;
+        contentGroup.blocksRaycasts = false;
+
+        bool hasImage = ShowEnding();
+
+        float delay = hasImage ? delayBeforeText : 0f;
+        StartCoroutine(FadeInContent(delay));
     }
 
-    private void ShowEnding()
+    private bool ShowEnding()
     {
         CampaignManager campaing = CampaignManager.Instance;
 
@@ -75,14 +93,46 @@ public class EndingMenu : MonoBehaviour
         {
             ending = EndingType.Bad;
         }
-        
+
         LastEndingStorage.Save(ending);
         EndingText endingText = FindEndingText(ending);
         titleText.text = endingText != null ? endingText.title : ending.ToString();
         string description = endingText != null ? endingText.description : "";
         summaryText.text = description + "\n\n" + GetStatsText(campaing);
+
+        return ShowBackground(endingText);
     }
 
+    private bool ShowBackground(EndingText endingText)
+    {
+        bool hasImage = endingText != null && endingText.backgroundImage != null;
+        backgroundImage.gameObject.SetActive(hasImage);
+
+        if (hasImage)
+        {
+            backgroundImage.sprite = endingText.backgroundImage;
+        }
+
+        return hasImage;
+    }
+
+    private IEnumerator FadeInContent(float delay)
+    {
+        yield return new WaitForSecondsRealtime(delay);
+        
+        float elapsedTime = 0f;
+        while (elapsedTime < fadeDuration)
+        {
+            elapsedTime += Time.unscaledDeltaTime;
+            contentGroup.alpha = Mathf.Clamp01(elapsedTime / fadeDuration);
+            yield return null;
+        }
+
+        contentGroup.alpha = 1f;
+        contentGroup.interactable = true;
+        contentGroup.blocksRaycasts = true;
+    }
+    
     private EndingText FindEndingText(EndingType ending)
     {
         foreach (EndingText endingtText in endingTexts)

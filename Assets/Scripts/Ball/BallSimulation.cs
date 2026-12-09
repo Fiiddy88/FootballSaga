@@ -34,6 +34,23 @@ public class BallSimulation
       Spin = Vector3.zero;
    }
 
+   public void SlowDownHorizontal(float speedToRemove)
+   {
+      Vector3 horizontalVelocity = new Vector3(Velocity.x, 0f, Velocity.z);
+      float currentSpeed = horizontalVelocity.magnitude;
+
+      if (currentSpeed <= 0f)
+      {
+         return;
+      }
+
+      float newSpeed = Mathf.Max(0f, currentSpeed - speedToRemove);
+      float keptFraction = newSpeed / currentSpeed;
+      
+      Velocity = new Vector3(horizontalVelocity.x * keptFraction, Velocity.y, horizontalVelocity.z * keptFraction);
+      Spin *= keptFraction;
+   }
+
    public void Step(float deltaTime)
    {
       Vector3 acceleration = Vector3.down * settings.gravity;

@@ -4,8 +4,13 @@ using UnityEngine;
 public class StartMenu : MonoBehaviour
 {
     [SerializeField] private TMP_Text titleText;
+    [Header("Panels")]
     [SerializeField] private GameObject mainPanel;
     [SerializeField] private GameObject optionsPanel;
+    [SerializeField] private GameObject confirmNewGamePanel;
+    
+    [Header("Buttons")]
+    [SerializeField] private GameObject continueButton;
 
     private void Start()
     {
@@ -13,19 +18,42 @@ public class StartMenu : MonoBehaviour
         Cursor.visible = true;
 
         titleText.text = LastEndingStorage.GetGameTitle();
+        
+        continueButton.SetActive(SaveSystem.HasSave);
 
         ShowMainPanel();
     }
     
     public void StartGame()
     {
-        if (CampaignManager.Instance == null)
+        if (SaveSystem.HasSave)
         {
-            Debug.LogError("CampaignManager not found");
+            mainPanel.SetActive(false);
+            confirmNewGamePanel.SetActive(true);
             return;
         }
-        
-        CampaignManager.Instance.StartNewCampaign();
+
+        BeginNewGame();
+    }
+
+    public void ConfirmNewGame()
+    {
+        BeginNewGame();
+    }
+
+    public void ContinueGame()
+    {
+        if (!HasCampaignManager())
+        {
+            return;
+        }
+
+        bool continued = CampaignManager.Instance.ContinueCampaign();
+
+        if (!continued)
+        {
+            continueButton.SetActive(false);
+        }
     }
 
     public void OpenOptions()
@@ -38,6 +66,7 @@ public class StartMenu : MonoBehaviour
     {
         mainPanel.SetActive(true);
         optionsPanel.SetActive(false);
+        confirmNewGamePanel.SetActive(false);
     }
     
     public void QuitGame()
@@ -47,5 +76,26 @@ public class StartMenu : MonoBehaviour
 #else
         Application.Quit();
 #endif
+    }
+
+    private void BeginNewGame()
+    {
+        if (!HasCampaignManager())
+        {
+            return;
+        }
+        
+        CampaignManager.Instance.StartNewCampaign();
+    }
+
+    private bool HasCampaignManager()
+    {
+        if (CampaignManager.Instance == null)
+        {
+            Debug.LogError("No CampaingManager found");
+            return false;
+        }
+
+        return true;
     }
 }

@@ -1,8 +1,10 @@
-[System.Serializable]
-public class CampaignSaveData
+using System;
+
+[Serializable] public class CampaignSaveData
 {
     public int saveVersion = 1;
     public int currentDayIndex;
+    public int dayPhase;
     public float ronaldCurve;
     public float ronaldPower;
     public float lessleySpeed;

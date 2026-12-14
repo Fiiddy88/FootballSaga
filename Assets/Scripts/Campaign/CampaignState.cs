@@ -1,14 +1,28 @@
+using UnityEngine;
+
+// Where in the day the player is
+public enum DayPhase
+{
+    HubBeforeMatch = 0,
+    Match = 1,
+    HubAfterMatch = 2,
+    Finale = 3
+}
+
+// All progress in one campaign: current day, stats and results
 public class CampaignState
 {
+    public const float MinStat = 0.5f;
+    public const float MaxStat = 2f;
+
     public int CurrentDayIndex { get; private set; }
-    
-    //HUB STATS
+    public DayPhase CurrentPhase { get; set; } = DayPhase.HubBeforeMatch;
+
     public float RonaldCurve { get; set; } = 1f;
     public float RonaldPower { get; set; } = 1f;
     public float LessleySpeed { get; set; } = 1f;
     public float LessleySpin { get; set; } = 1f;
-    
-    //SEASON TOTAL
+
     public int LessleyShots { get; private set; }
     public int LessleyGoals { get; private set; }
     public int RivalMatchesPlayed { get; private set; }
@@ -20,16 +34,18 @@ public class CampaignState
     public void RecordLessleyShot(bool wasGoal)
     {
         LessleyShots++;
+
         if (wasGoal)
         {
             LessleyGoals++;
         }
     }
 
-    public void RecordRivalMatch(bool ronaldWon)
+    public void RecordRivalMatch(bool won)
     {
         RivalMatchesPlayed++;
-        if (ronaldWon)
+
+        if (won)
         {
             RivalMatchesWon++;
         }
@@ -38,6 +54,21 @@ public class CampaignState
     public void AdvanceDay()
     {
         CurrentDayIndex++;
+        CurrentPhase = DayPhase.HubBeforeMatch;
+    }
+
+    // Positive numbers make Ronald better, negative make him worse
+    public void ChangeRonald(float curveChange, float powerChange)
+    {
+        RonaldCurve = Mathf.Clamp(RonaldCurve + curveChange, MinStat, MaxStat);
+        RonaldPower = Mathf.Clamp(RonaldPower + powerChange, MinStat, MaxStat);
+    }
+
+    // Negative numbers make Lessley worse
+    public void ChangeLessley(float speedChange, float spinChange)
+    {
+        LessleySpeed = Mathf.Clamp(LessleySpeed + speedChange, MinStat, MaxStat);
+        LessleySpin = Mathf.Clamp(LessleySpin + spinChange, MinStat, MaxStat);
     }
 
     public CampaignSaveData ToSaveData()
@@ -45,6 +76,7 @@ public class CampaignState
         return new CampaignSaveData
         {
             currentDayIndex = CurrentDayIndex,
+            dayPhase = (int)CurrentPhase,
             ronaldCurve = RonaldCurve,
             ronaldPower = RonaldPower,
             lessleySpeed = LessleySpeed,
@@ -61,6 +93,7 @@ public class CampaignState
         return new CampaignState
         {
             CurrentDayIndex = data.currentDayIndex,
+            CurrentPhase = (DayPhase)data.dayPhase,
             RonaldCurve = data.ronaldCurve,
             RonaldPower = data.ronaldPower,
             LessleySpeed = data.lessleySpeed,

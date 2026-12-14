@@ -1,24 +1,24 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+// Keeps track of the campaign between scenes and decides which scene comes next
 public class CampaignManager : MonoBehaviour
 {
     public static CampaignManager Instance { get; private set; }
 
     [SerializeField] private SeasonData season;
 
-    [Header("Scenes")] 
+    [Header("Scenes")]
     [SerializeField] private string startSceneName = "StartScreen";
+    [SerializeField] private string hubSceneName = "Hub";
     [SerializeField] private string matchSceneName = "TestScene";
     [SerializeField] private string endingSceneName = "Ending";
-    
-
-    private GUIStyle debugTextStyle;
 
     public CampaignState State { get; private set; }
-    public bool IsSeasonFinished => State.CurrentDayIndex >= season.days.Length;
-    public DayDefinition CurrentDay => IsSeasonFinished ? null : season.days[State.CurrentDayIndex];
     public int TotalDays => season.days.Length;
+    public bool IsSeasonFinished => State.CurrentDayIndex >= TotalDays;
+    public bool IsLastDay => State.CurrentDayIndex >= TotalDays - 1;
+    public DayDefinition CurrentDay => season.days[Mathf.Clamp(State.CurrentDayIndex, 0, TotalDays - 1)];
 
     private void Awake()
     {
@@ -30,6 +30,8 @@ public class CampaignManager : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
+
+        // A fresh campaign, so scenes can be tested directly with Play
         State = new CampaignState();
     }
 
@@ -37,30 +39,58 @@ public class CampaignManager : MonoBehaviour
     {
         State = new CampaignState();
         SaveSystem.Save(State.ToSaveData());
-        SceneManager.LoadScene(matchSceneName);
+        LoadSceneForCurrentPhase();
     }
 
     public bool ContinueCampaign()
     {
-        if (!SaveSystem.TryLoad(out CampaignSaveData saveData))
+        if (!SaveSystem.TryLoad(out CampaignSaveData data))
         {
             return false;
         }
 
-        CampaignState loadedState = CampaignState.FromSaveData(saveData);
-
-        if (loadedState.CurrentDayIndex >= TotalDays)
+        if (data.currentDayIndex < 0 || data.currentDayIndex >= TotalDays)
         {
             SaveSystem.DeleteSave();
             return false;
         }
-        
-        State = loadedState;
-        SceneManager.LoadScene(matchSceneName);
+
+        State = CampaignState.FromSaveData(data);
+        LoadSceneForCurrentPhase();
         return true;
     }
 
-    public void CompleteCurrentDay()
+    // Called by the hub's Continue / Show Ending button
+    public void FinishHubVisit()
+    {
+        if (State.CurrentPhase == DayPhase.HubBeforeMatch)
+        {
+            State.CurrentPhase = DayPhase.Match;
+            SaveSystem.Save(State.ToSaveData());
+            LoadSceneForCurrentPhase();
+            return;
+        }
+
+        // After-match hub or finale: the day is over
+        FinishDay();
+    }
+
+    // Called by AttemptSequence when the match is over
+    public void FinishMatch()
+    {
+        // After the last match there's no normal hub, only the finale
+        State.CurrentPhase = IsLastDay ? DayPhase.Finale : DayPhase.HubAfterMatch;
+        SaveSystem.Save(State.ToSaveData());
+        LoadSceneForCurrentPhase();
+    }
+
+    public void ReturnToStartScreen()
+    {
+        SceneManager.LoadScene(startSceneName);
+    }
+
+    // Moves to the next day, or to the ending if the season is over
+    private void FinishDay()
     {
         State.AdvanceDay();
 
@@ -70,14 +100,16 @@ public class CampaignManager : MonoBehaviour
             SceneManager.LoadScene(endingSceneName);
             return;
         }
-        
+
         SaveSystem.Save(State.ToSaveData());
-        SceneManager.LoadScene(matchSceneName);
+        LoadSceneForCurrentPhase();
     }
 
-    public void ReturnToStartScreen()
+    // The match phase loads the match scene; every other phase uses the hub scene
+    private void LoadSceneForCurrentPhase()
     {
-        SceneManager.LoadScene(startSceneName);
+        string sceneToLoad = State.CurrentPhase == DayPhase.Match ? matchSceneName : hubSceneName;
+        SceneManager.LoadScene(sceneToLoad);
     }
 
     private void OnGUI()
@@ -86,20 +118,10 @@ public class CampaignManager : MonoBehaviour
         {
             return;
         }
-        
-        if (debugTextStyle == null)
-        {
-            debugTextStyle = new GUIStyle(GUI.skin.label) { fontSize = 28 };
-        }
 
-        string dayText = IsSeasonFinished
-            ? "SEASON FINISHED"
-            : $"{CurrentDay.displayName} ({State.CurrentDayIndex + 1}/{TotalDays}) {CurrentDay.dayType} {CurrentDay.competitionName}";
-
-        string seasonText = $"Lessley this season: {State.LessleyGoals}/{State.LessleyShots} goals";
-
-        GUI.Label(new Rect(20, Screen.height - 100, 1600, 40), dayText, debugTextStyle);
-        GUI.Label(new Rect(20, Screen.height - 60, 1600, 40), seasonText, debugTextStyle);
+        GUI.Label(new Rect(10, 330, 800, 30),
+            $"Day {State.CurrentDayIndex + 1}/{TotalDays}: {CurrentDay.displayName} ({CurrentDay.competitionName})");
+        GUI.Label(new Rect(10, 355, 800, 30),
+            $"Lessley speed {State.LessleySpeed:0.00}, spin {State.LessleySpin:0.00}");
     }
 }
-            

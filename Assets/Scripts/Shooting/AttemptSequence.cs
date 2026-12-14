@@ -147,6 +147,8 @@ public class AttemptSequence : MonoBehaviour
         currentTargetZone = goalTargetZones[Random.Range(0, goalTargetZones.Length)];
 
         DifficultyLevel level = difficulty.CurrentLevel;
+        float lessleySpeed = CampaignManager.Instance != null ? CampaignManager.Instance.State.LessleySpeed : 1f;
+        float lessleySpin = CampaignManager.Instance != null ? CampaignManager.Instance.State.LessleySpin : 1f;
         float shotSpeed = currentShotType.shotSpeed * level.shotSpeedMultiplier;
         float sideSpin = currentShotType.sideSpin * level.shotSpinMultiplier;
 
@@ -225,7 +227,7 @@ public class AttemptSequence : MonoBehaviour
     {
         if (campaign != null)
         {
-            campaign.CompleteCurrentDay();
+            campaign.FinishMatch();
         }
         else
         {

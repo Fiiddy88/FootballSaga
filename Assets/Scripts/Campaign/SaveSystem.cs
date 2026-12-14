@@ -1,17 +1,21 @@
+using System;
 using System.IO;
 using UnityEngine;
 
+// Saves and loads the campaign as a JSON file
 public static class SaveSystem
 {
-    private const string SaveFileName = "campaign_save.json";
-    private static string SaveFilePath => Path.Combine(Application.persistentDataPath, SaveFileName);
-    public static bool HasSave => File.Exists(SaveFilePath);
+    private const string FileName = "campaign_save.json";
+
+    private static string SavePath => Path.Combine(Application.persistentDataPath, FileName);
+
+    public static bool HasSave => File.Exists(SavePath);
 
     public static void Save(CampaignSaveData data)
     {
-        string json = JsonUtility.ToJson(data, prettyPrint: true);
-        File.WriteAllText(SaveFilePath, json);
-        Debug.Log($"Game saved to {SaveFilePath}");
+        string json = JsonUtility.ToJson(data, true);
+        File.WriteAllText(SavePath, json);
+        Debug.Log($"Saved campaign to {SavePath}");
     }
 
     public static bool TryLoad(out CampaignSaveData data)
@@ -25,13 +29,13 @@ public static class SaveSystem
 
         try
         {
-            string json = File.ReadAllText(SaveFilePath);
+            string json = File.ReadAllText(SavePath);
             data = JsonUtility.FromJson<CampaignSaveData>(json);
             return data != null;
         }
-        catch (System.Exception exception)
+        catch (Exception exception)
         {
-            Debug.LogWarning($"Could not read save file: {exception.Message}");
+            Debug.LogWarning($"Could not load save: {exception.Message}");
             return false;
         }
     }
@@ -40,7 +44,7 @@ public static class SaveSystem
     {
         if (HasSave)
         {
-            File.Delete(SaveFilePath);
+            File.Delete(SavePath);
         }
     }
 }

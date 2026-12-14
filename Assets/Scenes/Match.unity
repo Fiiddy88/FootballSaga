@@ -835,6 +835,7 @@ MonoBehaviour:
   difficulty: {fileID: 1136124298}
   maxSpin: 40
   mouseDeadzonePixels: 2
+  netStopDistance: 0.8
 --- !u!96 &627026355
 TrailRenderer:
   serializedVersion: 4
@@ -1915,7 +1916,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CampaignManager
   season: {fileID: 11400000, guid: feb275cd0bca2a843964cb91af6b74e5, type: 2}
   startSceneName: StartScreen
-  matchSceneName: TestScene
+  hubSceneName: Hub
+  matchSceneName: Match
   endingSceneName: Ending
 --- !u!4 &1520233930
 Transform:

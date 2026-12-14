@@ -14,10 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Encounter
   person: {fileID: 11400000, guid: 2b0ce519e7ce3f745a1fe465a404895b, type: 2}
   meetingNumber: 1
-  location: {fileID: 11400000, guid: 4c1746e645f7e8f41a231b5a0d7c0f3f, type: 2}
+  location: {fileID: 11400000, guid: a8566fe9d80c0ed4baee10507caef101, type: 2}
   dialogueLines:
-  - Hello how are you?
-  - You will sit on the bench
+  - speaker: 0
+    text: Whats going on here? Who is that?
+  - speaker: 1
+    text: Move
   choices:
   - answerText: Please tell me what more to do!
     outcome: 0

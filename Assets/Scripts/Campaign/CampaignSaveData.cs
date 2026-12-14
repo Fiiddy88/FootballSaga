@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
 
-[Serializable] public class CampaignSaveData
+// Everything that gets written to the save file. Only public fields are saved by JsonUtility.
+[Serializable]
+public class CampaignSaveData
 {
     public int saveVersion = 1;
     public int currentDayIndex;
@@ -13,4 +16,5 @@ using System;
     public int lessleyGoals;
     public int rivalMatchesPlayed;
     public int rivalMatchesWon;
+    public List<string> metPeople = new List<string>();
 }

@@ -19,20 +19,19 @@ public class HubMenu : MonoBehaviour
     [SerializeField] private TMP_Text resultText;
     [SerializeField] private TMP_Text continueButtonText;
 
-    [Header("Panels")]
+    [Header("Panels and buttons")]
     [SerializeField] private GameObject choicePanel;
     [SerializeField] private GameObject resultPanel;
+    [SerializeField] private Button goOutButton;
+
+    [Header("Go Out")]
+    [SerializeField] private GoOutController goOut;
 
     [Header("Training")]
     [SerializeField] private float trainingBoost = 0.1f;
 
     [Header("Sabotage")]
     [SerializeField] private float sabotageAmount = 0.05f;
-
-    [Header("Go Out (placeholder, replaced by encounters later)")]
-    [Range(0f, 1f)] [SerializeField] private float goOutSuccessChance = 0.5f;
-    [SerializeField] private float goOutGoodBoost = 0.2f;
-    [SerializeField] private float goOutBadPenalty = 0.1f;
 
     [Header("Finale")]
     [TextArea(4, 10)]
@@ -68,6 +67,7 @@ public class HubMenu : MonoBehaviour
         }
 
         SetContinueLabel(continueLabel);
+        goOutButton.interactable = goOut != null && goOut.HasEncounterAvailable;
         choicePanel.SetActive(true);
         resultPanel.SetActive(false);
     }
@@ -89,24 +89,37 @@ public class HubMenu : MonoBehaviour
     // Hooked to the Go Out button
     public void ChooseGoOut()
     {
-        bool goodNight = Random.value < goOutSuccessChance;
-
-        if (goodNight)
-        {
-            campaign.State.ChangeRonald(goOutGoodBoost, goOutGoodBoost);
-            ShowResult($"Great night out! Ronald feels unstoppable.\nCurve and Power +{ToPercent(goOutGoodBoost)}%");
-        }
-        else
-        {
-            campaign.State.ChangeRonald(-goOutBadPenalty, -goOutBadPenalty);
-            ShowResult($"Ronald stayed out way too late...\nCurve and Power -{ToPercent(goOutBadPenalty)}%");
-        }
+        choicePanel.SetActive(false);
+        statsText.gameObject.SetActive(false);
+        goOut.StartEncounter();
     }
 
     // Hooked to the Continue button (says "Show Ending" in the finale)
     public void Continue()
     {
         campaign.FinishHubVisit();
+    }
+
+    // Also used by GoOutController when an encounter is over
+    public void ShowResult(string message)
+    {
+        resultText.text = message;
+        UpdateStats();
+        statsText.gameObject.SetActive(true);
+        choicePanel.SetActive(false);
+        resultPanel.SetActive(true);
+    }
+
+    // Used by GoOutController to show the encounter's location
+    public void SetBackground(Sprite background)
+    {
+        if (backgroundImage == null || background == null)
+        {
+            return;
+        }
+
+        backgroundImage.sprite = background;
+        backgroundImage.color = Color.white;
     }
 
     private void ShowFinale()
@@ -119,11 +132,6 @@ public class HubMenu : MonoBehaviour
 
     private void ShowBackground()
     {
-        if (backgroundImage == null)
-        {
-            return;
-        }
-
         Sprite background = CurrentPhase switch
         {
             DayPhase.HubBeforeMatch => beforeMatchBackground,
@@ -131,19 +139,7 @@ public class HubMenu : MonoBehaviour
             _ => afterMatchBackground
         };
 
-        if (background != null)
-        {
-            backgroundImage.sprite = background;
-            backgroundImage.color = Color.white;
-        }
-    }
-
-    private void ShowResult(string message)
-    {
-        resultText.text = message;
-        UpdateStats();
-        choicePanel.SetActive(false);
-        resultPanel.SetActive(true);
+        SetBackground(background);
     }
 
     private void ShowDayInfo()

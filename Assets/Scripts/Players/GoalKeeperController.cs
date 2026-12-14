@@ -1,6 +1,4 @@
-using Unity.Mathematics;
 using UnityEngine;
-using Random = UnityEngine.Random;
 
 public class GoalKeeperController : MonoBehaviour
 {
@@ -17,7 +15,9 @@ public class GoalKeeperController : MonoBehaviour
     private Vector3 startPosition;
     private Vector3 beatenDivePosition;
     private float reactionTimer;
+    private float currentDiveSpeed;
     private bool isActive;
+    private bool alwaysTrackBall;
 
     private void Awake()
     {
@@ -37,15 +37,16 @@ public class GoalKeeperController : MonoBehaviour
             return;
         }
 
-        Vector3 targetPosition = ball.PlayerHasInterfered
+        bool shouldTrackBall = alwaysTrackBall || ball.PlayerHasInterfered;
+
+        Vector3 targetPosition = shouldTrackBall
             ? GetClosestPointOnReach(ball.Position)
             : beatenDivePosition;
 
         transform.position = Vector3.MoveTowards(
             transform.position,
             targetPosition,
-            diveSpeed * Time.fixedDeltaTime);
-
+            currentDiveSpeed * Time.fixedDeltaTime);
     }
 
     public void ResetPosition()
@@ -54,10 +55,22 @@ public class GoalKeeperController : MonoBehaviour
         isActive = false;
     }
 
+    // Lessley's shots: the keeper gets beaten unless the player has touched the ball
     public void StartShot(Vector3 shotTargetPoint)
     {
         beatenDivePosition = GetBeatenDivePosition(shotTargetPoint);
         reactionTimer = reactionDelay;
+        currentDiveSpeed = diveSpeed;
+        alwaysTrackBall = false;
+        isActive = true;
+    }
+
+    // Ronald's shots: the keeper always tries to save, but can be slower and react later
+    public void StartTrackingShot(float diveSpeedMultiplier, float extraReactionDelay)
+    {
+        reactionTimer = reactionDelay + extraReactionDelay;
+        currentDiveSpeed = diveSpeed * diveSpeedMultiplier;
+        alwaysTrackBall = true;
         isActive = true;
     }
 
@@ -75,7 +88,7 @@ public class GoalKeeperController : MonoBehaviour
         }
 
         float sideKeeperIsOn = Mathf.Sign(keeperOffsetFromShot);
-        Vector3 justShort = targetOnReach + reachDirection *(sideKeeperIsOn * beatenMissDistance);
+        Vector3 justShort = targetOnReach + reachDirection * (sideKeeperIsOn * beatenMissDistance);
         return GetClosestPointOnReach(justShort);
     }
 

@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -9,6 +10,7 @@ public class AttemptSequence : MonoBehaviour
         WaitingToStart,
         Passing,
         Shooting,
+        RonaldTurn,
         ShowingResult,
         MatchOver,
         SeasonOver
@@ -22,6 +24,7 @@ public class AttemptSequence : MonoBehaviour
     [SerializeField] private Transform lessley;
     [SerializeField] private GoalKeeperController goalkeeper;
     [SerializeField] private Collider goalZone;
+    [SerializeField] private BallCameraFollow cameraFollow;
 
     [Header("Lessley shot")] [SerializeField]
     private ShotType[] shotTypes;
@@ -36,6 +39,37 @@ public class AttemptSequence : MonoBehaviour
     [SerializeField] private float ballStoppedSpeed = 0.5f;
     [SerializeField] private float resultDisplayTime = 2f;
 
+    [Header("Rival match")]
+    [SerializeField] private int rivalShotsEach = 5;
+    [SerializeField] private GameObject rivalUI;
+    [SerializeField] private TMP_Text scoreText;
+    [SerializeField] private TMP_Text turnText;
+    [SerializeField] private TMP_Text messageText;
+
+    [Header("Ronald's end of the pitch")]
+    [SerializeField] private Transform ronaldShotSpot;
+    [SerializeField] private Collider ronaldGoalZone;
+    [SerializeField] private GoalKeeperController ronaldGoalkeeper;
+
+    [Header("Ronald shot")]
+    [SerializeField] private ShotType ronaldPlacementShot;
+    [SerializeField] private ShotType ronaldPowerShot;
+    [Tooltip("How far outside the post (metres) a Placement shot is aimed.")]
+    [SerializeField] private float placementOutsideDistance = 1.2f;
+    [Tooltip("How far outside the post (metres) a Power shot is aimed.")]
+    [SerializeField] private float powerOutsideDistance = 0.5f;
+    [Tooltip("Small curve away from the goal, so the player has something to bend back in.")]
+    [SerializeField] private float ronaldOutwardSpin = 3f;
+    [Tooltip("How strong the player's swipe is on Ronald's shots (before his Curve stat).")]
+    [SerializeField] private float ronaldCurveControl = 1.5f;
+    [SerializeField] private float ronaldMaxCurveIn = 25f;
+    [Range(0f, 1f)] [SerializeField] private float ronaldMinHeight = 0.2f;
+    [Range(0f, 1f)] [SerializeField] private float ronaldMaxHeight = 0.7f;
+
+    [Header("Keeper on Ronald's shots")]
+    [SerializeField] private float rivalKeeperSpeedMultiplier = 0.6f;
+    [SerializeField] private float rivalKeeperExtraDelay = 0.15f;
+
     private CampaignManager campaign;
     private AttemptState currentState = AttemptState.WaitingToStart;
     private ShotType currentShotType;
@@ -49,9 +83,20 @@ public class AttemptSequence : MonoBehaviour
     private int savesThisLevel;
     private int goalsThisLevel;
 
+    // Rival match
+    private bool isRivalMatch;
+    private bool isRonaldsTurn;
+    private bool lastShotWasRonald;
+    private int rivalTurnsPlayed;
+    private int lessleyRivalGoals;
+    private int ronaldRivalGoals;
+
     private GUIStyle debugTextStyle;
     private GUIStyle resultTextStyle;
 
+    private int TotalRivalTurns => rivalShotsEach * 2;
+    private bool RonaldWon => ronaldRivalGoals > lessleyRivalGoals;
+    private Collider CurrentGoalZone => isRonaldsTurn ? ronaldGoalZone : goalZone;
 
     private void Start()
     {
@@ -62,19 +107,25 @@ public class AttemptSequence : MonoBehaviour
             return;
         }
 
-        PrepareAttempt();
+        isRivalMatch = campaign != null && campaign.CurrentDay.dayType == DayType.RivalMatch;
+
+        if (rivalUI != null)
+        {
+            rivalUI.SetActive(isRivalMatch);
+        }
+
+        PrepareNextTurn();
     }
 
     private void Update()
     {
-
         bool canRestartAttempt = currentState == AttemptState.WaitingToStart
                                  || currentState == AttemptState.Passing
                                  || currentState == AttemptState.Shooting;
 
         if (Keyboard.current.rKey.wasPressedThisFrame && canRestartAttempt)
         {
-            PrepareAttempt();
+            PrepareNextTurn();
             return;
         }
 
@@ -84,6 +135,18 @@ public class AttemptSequence : MonoBehaviour
                 if (Keyboard.current.spaceKey.wasPressedThisFrame)
                 {
                     PlayPass();
+                }
+
+                break;
+
+            case AttemptState.RonaldTurn:
+                if (Keyboard.current.digit1Key.wasPressedThisFrame)
+                {
+                    TakeRonaldShot(ronaldPlacementShot, placementOutsideDistance);
+                }
+                else if (Keyboard.current.digit2Key.wasPressedThisFrame)
+                {
+                    TakeRonaldShot(ronaldPowerShot, powerOutsideDistance);
                 }
 
                 break;
@@ -105,6 +168,11 @@ public class AttemptSequence : MonoBehaviour
 
                 break;
         }
+
+        if (isRivalMatch)
+        {
+            UpdateRivalUI();
+        }
     }
 
     private void FixedUpdate()
@@ -119,12 +187,58 @@ public class AttemptSequence : MonoBehaviour
         }
     }
 
+    // Normal match: always Lessley. Rival match: Lessley and Ronald take turns, Lessley first.
+    private void PrepareNextTurn()
+    {
+        isRonaldsTurn = isRivalMatch && rivalTurnsPlayed % 2 == 1;
+
+        if (isRonaldsTurn)
+        {
+            PrepareRonaldShot();
+        }
+        else
+        {
+            PrepareAttempt();
+        }
+    }
+
     private void PrepareAttempt()
     {
         ball.PlaceAt(GetPasserBallPosition());
-        goalkeeper.ResetPosition();
+        ResetKeepers();
+        SetCameraFlipped(false);
         currentState = AttemptState.WaitingToStart;
         currentShotType = null;
+    }
+
+    private void PrepareRonaldShot()
+    {
+        Vector3 shotSpot = ronaldShotSpot.position;
+        shotSpot.y = ball.Settings.ballRadius;
+
+        ball.PlaceAt(shotSpot);
+        ResetKeepers();
+        SetCameraFlipped(true);
+        currentState = AttemptState.RonaldTurn;
+        currentShotType = null;
+    }
+
+    private void ResetKeepers()
+    {
+        goalkeeper.ResetPosition();
+
+        if (ronaldGoalkeeper != null)
+        {
+            ronaldGoalkeeper.ResetPosition();
+        }
+    }
+
+    private void SetCameraFlipped(bool flipped)
+    {
+        if (cameraFollow != null)
+        {
+            cameraFollow.SetViewFlipped(flipped);
+        }
     }
 
     private void PlayPass()
@@ -147,10 +261,10 @@ public class AttemptSequence : MonoBehaviour
         currentTargetZone = goalTargetZones[Random.Range(0, goalTargetZones.Length)];
 
         DifficultyLevel level = difficulty.CurrentLevel;
-        float lessleySpeed = CampaignManager.Instance != null ? CampaignManager.Instance.State.LessleySpeed : 1f;
-        float lessleySpin = CampaignManager.Instance != null ? CampaignManager.Instance.State.LessleySpin : 1f;
-        float shotSpeed = currentShotType.shotSpeed * level.shotSpeedMultiplier;
-        float sideSpin = currentShotType.sideSpin * level.shotSpinMultiplier;
+        float lessleySpeed = campaign != null ? campaign.State.LessleySpeed : 1f;
+        float lessleySpin = campaign != null ? campaign.State.LessleySpin : 1f;
+        float shotSpeed = currentShotType.shotSpeed * level.shotSpeedMultiplier * lessleySpeed;
+        float sideSpin = currentShotType.sideSpin * level.shotSpinMultiplier * lessleySpin;
 
         float spinDirection = Random.value < 0.5f ? -1f : 1f;
         Vector3 shotSpin = Vector3.up * (sideSpin * spinDirection);
@@ -170,14 +284,58 @@ public class AttemptSequence : MonoBehaviour
         currentState = AttemptState.Shooting;
     }
 
+    // Ronald aims outside the post of HIS goal with a slight outward curve. The player curves it back in.
+    private void TakeRonaldShot(ShotType shotType, float outsideDistance)
+    {
+        currentShotType = shotType;
+
+        float ronaldPower = campaign != null ? campaign.State.RonaldPower : 1f;
+        float ronaldCurve = campaign != null ? campaign.State.RonaldCurve : 1f;
+
+        Bounds goalBounds = ronaldGoalZone.bounds;
+        bool goalRunsAlongZ = goalBounds.size.z > goalBounds.size.x;
+        Vector3 acrossGoal = goalRunsAlongZ ? Vector3.forward : Vector3.right;
+        float halfGoalWidth = (goalRunsAlongZ ? goalBounds.size.z : goalBounds.size.x) / 2f;
+
+        float side = Random.value < 0.5f ? -1f : 1f;
+        float heightFraction = Random.Range(ronaldMinHeight, ronaldMaxHeight);
+
+        Vector3 targetPoint = goalBounds.center + acrossGoal * (side * (halfGoalWidth + outsideDistance));
+        targetPoint.y = goalBounds.min.y + goalBounds.size.y * heightFraction;
+
+        // Find which spin direction curves the ball away from the goal
+        Vector3 shotDirection = GetFlatDirection(ball.Position, targetPoint);
+        Vector3 outwardDirection = acrossGoal * side;
+        Vector3 curveFromPositiveSpin = Vector3.Cross(Vector3.up, shotDirection);
+        float outwardSpinSign = Mathf.Sign(Vector3.Dot(curveFromPositiveSpin, outwardDirection));
+        Vector3 shotSpin = Vector3.up * (ronaldOutwardSpin * outwardSpinSign);
+
+        float shotSpeed = shotType.shotSpeed * ronaldPower;
+
+        Vector3 launchVelocity = ShotAimSolver.SolveLaunchVelocity(
+            ball.Settings,
+            ball.Position,
+            targetPoint,
+            shotSpeed,
+            shotSpin,
+            Time.fixedDeltaTime);
+
+        ball.Kick(launchVelocity, shotSpin, enableCounterSpin: true,
+            counterSpinMultiplier: ronaldCurveControl * ronaldCurve,
+            maxCounterSpin: ronaldMaxCurveIn * ronaldCurve);
+
+        shotTimer = 0f;
+        currentState = AttemptState.Shooting;
+    }
+
     private void CheckShotResult()
     {
         shotTimer += Time.fixedDeltaTime;
 
-        if (goalZone.bounds.Contains(ball.Position))
+        if (CurrentGoalZone.bounds.Contains(ball.Position))
         {
             ball.CatchInNet();
-            FinishAttempt(wasGoal: true);
+            FinishCurrentShot(wasGoal: true);
             return;
         }
 
@@ -186,13 +344,27 @@ public class AttemptSequence : MonoBehaviour
 
         if (ballHasStopped || shotTookTooLong)
         {
-            FinishAttempt(wasGoal: false);
+            FinishCurrentShot(wasGoal: false);
         }
     }
 
+    private void FinishCurrentShot(bool wasGoal)
+    {
+        if (isRonaldsTurn)
+        {
+            FinishRonaldShot(wasGoal);
+        }
+        else
+        {
+            FinishAttempt(wasGoal);
+        }
+    }
+
+    // Lessley's shot is done (normal or rival match)
     private void FinishAttempt(bool wasGoal)
     {
         lastAttemptWasGoal = wasGoal;
+        lastShotWasRonald = false;
         attemptsPlayed++;
         if (wasGoal)
         {
@@ -208,16 +380,64 @@ public class AttemptSequence : MonoBehaviour
             campaign.State.RecordLessleyShot(wasGoal);
         }
 
+        if (isRivalMatch)
+        {
+            rivalTurnsPlayed++;
+
+            if (wasGoal)
+            {
+                lessleyRivalGoals++;
+            }
+        }
+
+        resultTimer = resultDisplayTime;
+        currentState = AttemptState.ShowingResult;
+    }
+
+    private void FinishRonaldShot(bool scored)
+    {
+        lastAttemptWasGoal = scored;
+        lastShotWasRonald = true;
+        rivalTurnsPlayed++;
+
+        if (scored)
+        {
+            ronaldRivalGoals++;
+        }
+
         resultTimer = resultDisplayTime;
         currentState = AttemptState.ShowingResult;
     }
 
     private void GoToNextAttemptOrEndLevel()
     {
+        if (isRivalMatch)
+        {
+            if (rivalTurnsPlayed < TotalRivalTurns)
+            {
+                PrepareNextTurn();
+                return;
+            }
+
+            EndRivalMatch();
+            return;
+        }
+
         if (attemptsPlayed < difficulty.CurrentLevel.attemptsInLevel)
         {
             PrepareAttempt();
             return;
+        }
+
+        currentState = AttemptState.MatchOver;
+    }
+
+    // A draw counts as a loss: Ronald has to score more than Lessley
+    private void EndRivalMatch()
+    {
+        if (campaign != null)
+        {
+            campaign.State.RecordRivalMatch(RonaldWon);
         }
 
         currentState = AttemptState.MatchOver;
@@ -232,6 +452,67 @@ public class AttemptSequence : MonoBehaviour
         else
         {
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        }
+    }
+
+    private void UpdateRivalUI()
+    {
+        int shotNumber = Mathf.Min(rivalTurnsPlayed / 2 + 1, rivalShotsEach);
+        scoreText.text = $"LESSLEY {lessleyRivalGoals} - {ronaldRivalGoals} RONALD";
+
+        switch (currentState)
+        {
+            case AttemptState.WaitingToStart:
+                turnText.text = $"Shot {shotNumber}/{rivalShotsEach} - Lessley to shoot (Space)";
+                messageText.text = "";
+                break;
+
+            case AttemptState.Passing:
+                turnText.text = $"Shot {shotNumber}/{rivalShotsEach} - Lessley shoots!";
+                messageText.text = "";
+                break;
+
+            case AttemptState.Shooting:
+                turnText.text = isRonaldsTurn
+                    ? $"Shot {shotNumber}/{rivalShotsEach} - Curve it in!"
+                    : $"Shot {shotNumber}/{rivalShotsEach} - Lessley shoots!";
+                messageText.text = "";
+                break;
+
+            case AttemptState.RonaldTurn:
+                turnText.text = $"Shot {shotNumber}/{rivalShotsEach} - Ronald: 1 = Placement, 2 = Power";
+                messageText.text = "";
+                break;
+
+            case AttemptState.ShowingResult:
+                if (lastShotWasRonald)
+                {
+                    messageText.text = lastAttemptWasGoal ? "RONALD SCORES!" : "RONALD MISSES...";
+                }
+                else
+                {
+                    messageText.text = lastAttemptWasGoal ? "LESSLEY SCORES..." : "SAVED!";
+                }
+
+                break;
+
+            case AttemptState.MatchOver:
+                turnText.text = "Press Space to continue";
+
+                if (RonaldWon)
+                {
+                    messageText.text = "RONALD WINS!";
+                }
+                else if (ronaldRivalGoals == lessleyRivalGoals)
+                {
+                    messageText.text = "DRAW...\nNot good enough.";
+                }
+                else
+                {
+                    messageText.text = "LESSLEY WINS...";
+                }
+
+                break;
         }
     }
 
@@ -265,6 +546,12 @@ public class AttemptSequence : MonoBehaviour
 
     private void OnGUI()
     {
+        // The rival match uses the scoreboard UI instead
+        if (isRivalMatch)
+        {
+            return;
+        }
+
         if (debugTextStyle == null)
         {
             debugTextStyle = new GUIStyle(GUI.skin.label) { fontSize = 32 };

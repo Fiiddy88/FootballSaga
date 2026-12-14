@@ -27,7 +27,7 @@ public class BreezeController : MonoBehaviour
         // Runs after GoalNetBuilder has built the net in Awake, so the panels exist by now
         if (cloths == null || cloths.Length == 0)
         {
-            cloths = FindObjectsByType<Cloth>(FindObjectsSortMode.None);
+            cloths = FindObjectsByType<Cloth>();
         }
     }
 

@@ -73,7 +73,7 @@ public class GoalNetBuilder : MonoBehaviour
 
         Cloth cloth = panelObject.AddComponent<Cloth>();
         cloth.damping = clothDamping;
-        cloth.useContinuousCollision = 1f;
+        cloth.enableContinuousCollision = true;
 
         if (ballCollider != null)
         {

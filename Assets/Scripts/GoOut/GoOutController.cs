@@ -133,12 +133,6 @@ public class GoOutController : MonoBehaviour
             dialogueText.text = "";
         }
 
-        // When the answers come up, it's Ronald's turn to talk
-        if (isLastLine)
-        {
-            ShowSpeaker(Speaker.Ronald);
-        }
-
         nextButton.SetActive(!isLastLine);
 
         for (int buttonIndex = 0; buttonIndex < answerButtons.Length; buttonIndex++)

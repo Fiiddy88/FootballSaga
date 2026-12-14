@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public enum DayType
@@ -6,16 +7,35 @@ public enum DayType
     RivalMatch
 }
 
-[System.Serializable]
-public class DayDefinition
+public enum AttemptType
 {
-    public string displayName = "Day 1";
-    public DayType dayType = DayType.NormalMatch;
-    public string competitionName;
-    public DifficultyLevel difficulty;
+    Pass,
+    FreeKick,
+    Cross,
+    Solo
 }
 
-[CreateAssetMenu(fileName = "SeasonData", menuName = "FootballSaga/Season Data")]
+// One of Lessley's attempts in a match: what kind, and which spot in the scene
+[Serializable]
+public class AttemptDefinition
+{
+    public AttemptType type;
+    [Tooltip("The exact name of an AttemptSpot object in the Match scene.")]
+    public string spotName;
+}
+
+[Serializable]
+public class DayDefinition
+{
+    public string displayName;
+    public DayType dayType;
+    public string competitionName;
+    public DifficultyLevel difficulty;
+    [Tooltip("Lessley's attempts this day (normal matches). Leave empty to use the old setup.")]
+    public AttemptDefinition[] attempts;
+}
+
+[CreateAssetMenu(fileName = "NewSeason", menuName = "FootballSaga/Season Data")]
 public class SeasonData : ScriptableObject
 {
     public DayDefinition[] days;

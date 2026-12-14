@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -62,6 +63,7 @@ public class AttemptSequence : MonoBehaviour
     [SerializeField] private float ronaldOutwardSpin = 3f;
     [Tooltip("How strong the player's swipe is on Ronald's shots (before his Curve stat).")]
     [SerializeField] private float ronaldCurveControl = 1.5f;
+    [Tooltip("Max spin the player can add to curve Ronald's shot in (before his Curve stat).")]
     [SerializeField] private float ronaldMaxCurveIn = 25f;
     [Range(0f, 1f)] [SerializeField] private float ronaldMinHeight = 0.2f;
     [Range(0f, 1f)] [SerializeField] private float ronaldMaxHeight = 0.7f;
@@ -83,6 +85,13 @@ public class AttemptSequence : MonoBehaviour
     private int savesThisLevel;
     private int goalsThisLevel;
 
+    // Today's attempts (from the season data) and the spots in the scene
+    private readonly List<AttemptDefinition> todaysAttempts = new List<AttemptDefinition>();
+    private readonly Dictionary<string, AttemptSpot> spotsByName = new Dictionary<string, AttemptSpot>();
+    private Vector3 defaultLessleyPosition;
+    private Vector3 defaultPasserPosition;
+    private AttemptDefinition currentAttempt;
+
     // Rival match
     private bool isRivalMatch;
     private bool isRonaldsTurn;
@@ -98,8 +107,16 @@ public class AttemptSequence : MonoBehaviour
     private bool RonaldWon => ronaldRivalGoals > lessleyRivalGoals;
     private Collider CurrentGoalZone => isRonaldsTurn ? ronaldGoalZone : goalZone;
 
+    // With attempts in the season data, the list decides how many. Otherwise the difficulty level does.
+    private int TotalAttempts => todaysAttempts.Count > 0
+        ? todaysAttempts.Count
+        : difficulty.CurrentLevel.attemptsInLevel;
+
     private void Start()
     {
+        defaultLessleyPosition = lessley.position;
+        defaultPasserPosition = passer.position;
+
         campaign = CampaignManager.Instance;
         if (campaign != null && campaign.IsSeasonFinished)
         {
@@ -114,6 +131,7 @@ public class AttemptSequence : MonoBehaviour
             rivalUI.SetActive(isRivalMatch);
         }
 
+        LoadTodaysAttempts();
         PrepareNextTurn();
     }
 
@@ -187,6 +205,25 @@ public class AttemptSequence : MonoBehaviour
         }
     }
 
+    // Reads today's attempts from the season data and finds every AttemptSpot in the scene
+    private void LoadTodaysAttempts()
+    {
+        todaysAttempts.Clear();
+        spotsByName.Clear();
+
+        foreach (AttemptSpot spot in FindObjectsByType<AttemptSpot>())
+        {
+            spotsByName[spot.SpotName] = spot;
+        }
+
+        if (campaign == null || isRivalMatch || campaign.CurrentDay.attempts == null)
+        {
+            return;
+        }
+
+        todaysAttempts.AddRange(campaign.CurrentDay.attempts);
+    }
+
     // Normal match: always Lessley. Rival match: Lessley and Ronald take turns, Lessley first.
     private void PrepareNextTurn()
     {
@@ -204,11 +241,45 @@ public class AttemptSequence : MonoBehaviour
 
     private void PrepareAttempt()
     {
+        MovePlayersToCurrentSpot();
         ball.PlaceAt(GetPasserBallPosition());
         ResetKeepers();
         SetCameraFlipped(false);
         currentState = AttemptState.WaitingToStart;
         currentShotType = null;
+    }
+
+    // Moves Lessley and the passer to the spot of the current attempt (or back to where they started)
+    private void MovePlayersToCurrentSpot()
+    {
+        currentAttempt = attemptsPlayed < todaysAttempts.Count ? todaysAttempts[attemptsPlayed] : null;
+
+        Vector3 lessleyTarget = defaultLessleyPosition;
+        Vector3 passerTarget = defaultPasserPosition;
+
+        if (currentAttempt != null)
+        {
+            if (spotsByName.TryGetValue(currentAttempt.spotName, out AttemptSpot spot))
+            {
+                if (spot.LessleySpot != null)
+                {
+                    lessleyTarget = spot.LessleySpot.position;
+                }
+
+                if (spot.PasserSpot != null)
+                {
+                    passerTarget = spot.PasserSpot.position;
+                }
+            }
+            else
+            {
+                Debug.LogWarning($"AttemptSequence: no AttemptSpot called '{currentAttempt.spotName}' in the scene.");
+            }
+        }
+
+        // Keep their own height, only move them across the pitch
+        lessley.position = new Vector3(lessleyTarget.x, lessley.position.y, lessleyTarget.z);
+        passer.position = new Vector3(passerTarget.x, passer.position.y, passerTarget.z);
     }
 
     private void PrepareRonaldShot()
@@ -323,6 +394,7 @@ public class AttemptSequence : MonoBehaviour
         ball.Kick(launchVelocity, shotSpin, enableCounterSpin: true,
             counterSpinMultiplier: ronaldCurveControl * ronaldCurve,
             maxCounterSpin: ronaldMaxCurveIn * ronaldCurve);
+        ronaldGoalkeeper.StartTrackingShot(rivalKeeperSpeedMultiplier, rivalKeeperExtraDelay);
 
         shotTimer = 0f;
         currentState = AttemptState.Shooting;
@@ -423,7 +495,7 @@ public class AttemptSequence : MonoBehaviour
             return;
         }
 
-        if (attemptsPlayed < difficulty.CurrentLevel.attemptsInLevel)
+        if (attemptsPlayed < TotalAttempts)
         {
             PrepareAttempt();
             return;
@@ -574,19 +646,20 @@ public class AttemptSequence : MonoBehaviour
             return;
         }
 
+        string attemptInfo = currentAttempt != null ? $"{currentAttempt.type} @ {currentAttempt.spotName}" : "Default spot";
+
         string attemptText = currentState switch
         {
-            AttemptState.WaitingToStart => "Press Space to start",
+            AttemptState.WaitingToStart => $"Press Space to start  ({attemptInfo})",
             AttemptState.Passing => "Pass To Lessley",
             AttemptState.Shooting => $"{currentShotType.displayName} -> {currentTargetZone.name}",
             _ => ""
         };
-        GUI.Label(new Rect(20, 70, 1000, 50), attemptText, debugTextStyle);
+        GUI.Label(new Rect(20, 70, 1400, 50), attemptText, debugTextStyle);
 
-        int totalAttempts = difficulty.CurrentLevel.attemptsInLevel;
         GUI.Label(
             new Rect(20, 170, 1000, 50),
-            $"Attempt {Mathf.Min(attemptsPlayed + 1, totalAttempts)}/{totalAttempts} Saved: {savesThisLevel} Goals: {goalsThisLevel}",
+            $"Attempt {Mathf.Min(attemptsPlayed + 1, TotalAttempts)}/{TotalAttempts} Saved: {savesThisLevel} Goals: {goalsThisLevel}",
             debugTextStyle);
 
         if (currentState == AttemptState.ShowingResult)
@@ -597,7 +670,7 @@ public class AttemptSequence : MonoBehaviour
         {
             GUI.Label(
                 centreRect,
-                $"MATCH OVER!!\nYou Stopped {savesThisLevel}  of {totalAttempts}\nSpace for next day",
+                $"MATCH OVER!!\nYou Stopped {savesThisLevel}  of {TotalAttempts}\nSpace for next day",
                 resultTextStyle);
         }
     }

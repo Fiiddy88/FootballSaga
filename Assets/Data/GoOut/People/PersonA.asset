@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bcada13970582ae41be89a389f97b5e9, type: 3}
   m_Name: PersonA
   m_EditorClassIdentifier: Assembly-CSharp::EncounterPerson
-  displayName: "H\xE5\xE5\xE5\xE5l"
-  portrait: {fileID: 0}
+  displayName: Goaaland
+  portrait: {fileID: -496495109653233939, guid: db158fe0c6dc0b14ea605e278d9f4e93, type: 3}

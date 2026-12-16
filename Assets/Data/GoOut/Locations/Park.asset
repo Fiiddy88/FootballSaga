@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: Park
   m_EditorClassIdentifier: Assembly-CSharp::EncounterLocation
   displayName: Park
-  background: {fileID: 0}
+  background: {fileID: -734796840722011684, guid: 4218f0ccad037f9409ad64a3f873688d, type: 3}

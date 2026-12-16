@@ -11,7 +11,7 @@ public class CampaignManager : MonoBehaviour
     [Header("Scenes")]
     [SerializeField] private string startSceneName = "StartScreen";
     [SerializeField] private string hubSceneName = "Hub";
-    [SerializeField] private string matchSceneName = "TestScene";
+    [SerializeField] private string matchSceneName = "Match";
     [SerializeField] private string endingSceneName = "Ending";
 
     public CampaignState State { get; private set; }
@@ -114,6 +114,8 @@ public class CampaignManager : MonoBehaviour
 
     private void OnGUI()
     {
+        if (!DebugText.Show) return;
+        
         if (SceneManager.GetActiveScene().name != matchSceneName)
         {
             return;

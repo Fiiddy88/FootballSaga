@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: Store
   m_EditorClassIdentifier: Assembly-CSharp::EncounterLocation
   displayName: Store
-  background: {fileID: 0}
+  background: {fileID: -1413713103915997892, guid: 3e47189e5f0632f459845035da2acfcf, type: 3}

@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: HeaderShot
   m_EditorClassIdentifier: Assembly-CSharp::ShotType
   displayName: Header
-  shotSpeed: 25
-  sideSpin: 10
+  shotSpeed: 14
+  sideSpin: 8

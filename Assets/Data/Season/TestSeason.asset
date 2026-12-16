@@ -18,17 +18,23 @@ MonoBehaviour:
     competitionName: League Game
     difficulty: {fileID: 11400000, guid: 9a7a4d886354b6d43ac3840c1eb24f39, type: 2}
     attempts:
-    - type: 1
-      spotName: FreeKick_Centre
-    - type: 0
-      spotName: Pass_Left
+    - type: 3
+      spotName: Solo_Right
+    - type: 2
+      spotName: Cross_Left
     - type: 0
       spotName: Pass_Right
   - displayName: Day 2
     dayType: 0
     competitionName: League Game
     difficulty: {fileID: 11400000, guid: 09c53622abf942046969479eba10b60f, type: 2}
-    attempts: []
+    attempts:
+    - type: 0
+      spotName: Pass_Left
+    - type: 1
+      spotName: FreeKick_Centre
+    - type: 2
+      spotName: Cross_Left
   - displayName: Day 3
     dayType: 1
     competitionName: PooPoo Cup - Group Stage

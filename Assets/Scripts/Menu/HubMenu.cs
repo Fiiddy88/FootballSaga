@@ -15,9 +15,15 @@ public class HubMenu : MonoBehaviour
 
     [Header("Texts")]
     [SerializeField] private TMP_Text dayText;
-    [SerializeField] private TMP_Text statsText;
     [SerializeField] private TMP_Text resultText;
     [SerializeField] private TMP_Text continueButtonText;
+
+    [Header("Stats")]
+    [SerializeField] private GameObject statsPanel;
+    [SerializeField] private StatBar ronaldCurveBar;
+    [SerializeField] private StatBar ronaldPowerBar;
+    [SerializeField] private StatBar lessleySpeedBar;
+    [SerializeField] private StatBar lessleySpinBar;
 
     [Header("Panels and buttons")]
     [SerializeField] private GameObject choicePanel;
@@ -58,7 +64,7 @@ public class HubMenu : MonoBehaviour
 
         ShowBackground();
         ShowDayInfo();
-        UpdateStats();
+        UpdateStats(animate: false);
 
         if (CurrentPhase == DayPhase.Finale)
         {
@@ -83,14 +89,14 @@ public class HubMenu : MonoBehaviour
     public void ChooseSabotage()
     {
         campaign.State.ChangeLessley(-sabotageAmount, -sabotageAmount);
-        ShowResult($"You loosened the studs on Lessley's boots...\nLessley's Speed and Spin -{ToPercent(sabotageAmount)}%");
+        ShowResult($"Ronald upgraded the robotic device\nLessley's Speed and Spin -{ToPercent(sabotageAmount)}%");
     }
 
     // Hooked to the Go Out button
     public void ChooseGoOut()
     {
         choicePanel.SetActive(false);
-        statsText.gameObject.SetActive(false);
+        statsPanel.SetActive(false);
         goOut.StartEncounter();
     }
 
@@ -104,8 +110,11 @@ public class HubMenu : MonoBehaviour
     public void ShowResult(string message)
     {
         resultText.text = message;
-        UpdateStats();
-        statsText.gameObject.SetActive(true);
+
+        // The stats panel must be visible before the bars can animate
+        statsPanel.SetActive(true);
+        UpdateStats(animate: true);
+
         choicePanel.SetActive(false);
         resultPanel.SetActive(true);
     }
@@ -153,16 +162,17 @@ public class HubMenu : MonoBehaviour
             _ => "After the match"
         };
 
-        dayText.text = $"Day {campaign.State.CurrentDayIndex + 1}: {day.displayName}\n{day.competitionName} - {phaseText}";
+        dayText.text = $"Day {campaign.State.CurrentDayIndex + 1}: {day.displayName}\n<size=60%>{day.competitionName} - {phaseText}</size>";
     }
 
-    private void UpdateStats()
+    private void UpdateStats(bool animate)
     {
         CampaignState state = campaign.State;
 
-        statsText.text =
-            $"RONALD\nCurve: {ToPercent(state.RonaldCurve)}%\nPower: {ToPercent(state.RonaldPower)}%\n\n" +
-            $"LESSLEY\nSpeed: {ToPercent(state.LessleySpeed)}%\nSpin: {ToPercent(state.LessleySpin)}%";
+        ronaldCurveBar.SetValue(state.RonaldCurve, animate);
+        ronaldPowerBar.SetValue(state.RonaldPower, animate);
+        lessleySpeedBar.SetValue(state.LessleySpeed, animate);
+        lessleySpinBar.SetValue(state.LessleySpin, animate);
     }
 
     private void SetContinueLabel(string label)

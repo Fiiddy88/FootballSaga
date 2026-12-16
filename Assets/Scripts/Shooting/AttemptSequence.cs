@@ -1,12 +1,11 @@
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 public class AttemptSequence : MonoBehaviour
 {
-    private enum AttemptState
+    public enum AttemptState
     {
         WaitingToStart,
         Passing,
@@ -69,10 +68,6 @@ public class AttemptSequence : MonoBehaviour
 
     [Header("Rival match")]
     [SerializeField] private int rivalShotsEach = 5;
-    [SerializeField] private GameObject rivalUI;
-    [SerializeField] private TMP_Text scoreText;
-    [SerializeField] private TMP_Text turnText;
-    [SerializeField] private TMP_Text messageText;
 
     [Header("Ronald's end of the pitch")]
     [SerializeField] private Transform ronaldShotSpot;
@@ -131,19 +126,34 @@ public class AttemptSequence : MonoBehaviour
     private int ronaldRivalGoals;
 
     private GUIStyle debugTextStyle;
-    private GUIStyle resultTextStyle;
+
+    // ---------- Read by the match UI (MatchHUD) ----------
+    public AttemptState State => currentState;
+    public bool IsRivalMatch => isRivalMatch;
+    public bool IsRonaldsTurn => isRonaldsTurn;
+    public bool LastShotWasRonald => lastShotWasRonald;
+    public bool LastAttemptWasGoal => lastAttemptWasGoal;
+    public int AttemptNumber => Mathf.Min(attemptsPlayed + 1, TotalAttempts);
+    public int SavesThisMatch => savesThisLevel;
+    public int RivalShotNumber => Mathf.Min(rivalTurnsPlayed / 2 + 1, rivalShotsEach);
+    public int RivalShotsEach => rivalShotsEach;
+    public int LessleyRivalGoals => lessleyRivalGoals;
+    public int RonaldRivalGoals => ronaldRivalGoals;
+    public bool RonaldWon => ronaldRivalGoals > lessleyRivalGoals;
+    public bool RivalDraw => ronaldRivalGoals == lessleyRivalGoals;
+    public AttemptType? CurrentAttemptType => isRonaldsTurn || currentAttempt == null ? null : currentAttempt.type;
+
+    // With attempts in the season data, the list decides how many. Otherwise the difficulty level does.
+    public int TotalAttempts => todaysAttempts.Count > 0
+        ? todaysAttempts.Count
+        : difficulty.CurrentLevel.attemptsInLevel;
+    // ------------------------------------------------------
 
     private int TotalRivalTurns => rivalShotsEach * 2;
-    private bool RonaldWon => ronaldRivalGoals > lessleyRivalGoals;
     private Collider CurrentGoalZone => isRonaldsTurn ? ronaldGoalZone : goalZone;
     private bool IsFreeKick => IsAttemptType(AttemptType.FreeKick);
     private bool IsCross => IsAttemptType(AttemptType.Cross);
     private bool IsSolo => IsAttemptType(AttemptType.Solo);
-
-    // With attempts in the season data, the list decides how many. Otherwise the difficulty level does.
-    private int TotalAttempts => todaysAttempts.Count > 0
-        ? todaysAttempts.Count
-        : difficulty.CurrentLevel.attemptsInLevel;
 
     private bool IsAttemptType(AttemptType type)
     {
@@ -168,11 +178,6 @@ public class AttemptSequence : MonoBehaviour
         }
 
         isRivalMatch = campaign != null && campaign.CurrentDay.dayType == DayType.RivalMatch;
-
-        if (rivalUI != null)
-        {
-            rivalUI.SetActive(isRivalMatch);
-        }
 
         LoadTodaysAttempts();
         PrepareNextTurn();
@@ -229,11 +234,6 @@ public class AttemptSequence : MonoBehaviour
                 }
 
                 break;
-        }
-
-        if (isRivalMatch)
-        {
-            UpdateRivalUI();
         }
     }
 
@@ -741,68 +741,6 @@ public class AttemptSequence : MonoBehaviour
         }
     }
 
-    private void UpdateRivalUI()
-    {
-        int shotNumber = Mathf.Min(rivalTurnsPlayed / 2 + 1, rivalShotsEach);
-        scoreText.text = $"LESSLEY {lessleyRivalGoals} - {ronaldRivalGoals} RONALD";
-
-        switch (currentState)
-        {
-            case AttemptState.WaitingToStart:
-                turnText.text = $"Shot {shotNumber}/{rivalShotsEach} - Lessley to shoot (Space)";
-                messageText.text = "";
-                break;
-
-            case AttemptState.Passing:
-            case AttemptState.Dribbling:
-                turnText.text = $"Shot {shotNumber}/{rivalShotsEach} - Lessley shoots!";
-                messageText.text = "";
-                break;
-
-            case AttemptState.Shooting:
-                turnText.text = isRonaldsTurn
-                    ? $"Shot {shotNumber}/{rivalShotsEach} - Curve it in!"
-                    : $"Shot {shotNumber}/{rivalShotsEach} - Lessley shoots!";
-                messageText.text = "";
-                break;
-
-            case AttemptState.RonaldTurn:
-                turnText.text = $"Shot {shotNumber}/{rivalShotsEach} - Ronald: 1 = Placement, 2 = Power";
-                messageText.text = "";
-                break;
-
-            case AttemptState.ShowingResult:
-                if (lastShotWasRonald)
-                {
-                    messageText.text = lastAttemptWasGoal ? "RONALD SCORES!" : "RONALD MISSES...";
-                }
-                else
-                {
-                    messageText.text = lastAttemptWasGoal ? "LESSLEY SCORES..." : "SAVED!";
-                }
-
-                break;
-
-            case AttemptState.MatchOver:
-                turnText.text = "Press Space to continue";
-
-                if (RonaldWon)
-                {
-                    messageText.text = "RONALD WINS!";
-                }
-                else if (ronaldRivalGoals == lessleyRivalGoals)
-                {
-                    messageText.text = "DRAW...\nNot good enough.";
-                }
-                else
-                {
-                    messageText.text = "LESSLEY WINS...";
-                }
-
-                break;
-        }
-    }
-
     private bool IsBallAtLessley()
     {
         return Vector3.Distance(ball.Position, GetReceivePoint()) <= receiveRadius;
@@ -862,63 +800,24 @@ public class AttemptSequence : MonoBehaviour
         return direction.normalized;
     }
 
+    // Developer info only (F1). The real interface is MatchHUD.
     private void OnGUI()
     {
-        // The rival match uses the scoreboard UI instead
-        if (isRivalMatch)
+        if (!DebugText.Show)
         {
             return;
         }
 
         if (debugTextStyle == null)
         {
-            debugTextStyle = new GUIStyle(GUI.skin.label) { fontSize = 32 };
-            resultTextStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 96,
-                fontStyle = FontStyle.Bold,
-                alignment = TextAnchor.MiddleCenter
-            };
-        }
-
-        Rect centreRect = new Rect(0, Screen.height * 0.3f, Screen.width, 300);
-        if (currentState == AttemptState.SeasonOver)
-        {
-            string seasonText = campaign != null
-                ? $"SEASON OVER\nLessley Scored {campaign.State.LessleyGoals} of {campaign.State.LessleyShots}"
-                : "SEASON OVER";
-
-            GUI.Label(centreRect, seasonText, resultTextStyle);
-            return;
+            debugTextStyle = new GUIStyle(GUI.skin.label) { fontSize = 28 };
         }
 
         string attemptInfo = currentAttempt != null ? $"{currentAttempt.type} @ {currentAttempt.spotName}" : "Default spot";
+        string shotInfo = currentShotType != null && currentTargetZone != null
+            ? $"{currentShotType.displayName} -> {currentTargetZone.name}"
+            : "";
 
-        string attemptText = currentState switch
-        {
-            AttemptState.WaitingToStart => $"Press Space to start  ({attemptInfo})",
-            AttemptState.Passing => IsCross ? "Cross to Lessley" : "Pass To Lessley",
-            AttemptState.Dribbling => "Lessley dribbles...",
-            AttemptState.Shooting => $"{currentShotType.displayName} -> {currentTargetZone.name}",
-            _ => ""
-        };
-        GUI.Label(new Rect(20, 70, 1400, 50), attemptText, debugTextStyle);
-
-        GUI.Label(
-            new Rect(20, 170, 1000, 50),
-            $"Attempt {Mathf.Min(attemptsPlayed + 1, TotalAttempts)}/{TotalAttempts} Saved: {savesThisLevel} Goals: {goalsThisLevel}",
-            debugTextStyle);
-
-        if (currentState == AttemptState.ShowingResult)
-        {
-            GUI.Label(centreRect, lastAttemptWasGoal ? "GOAL!!!" : "SAVED", resultTextStyle);
-        }
-        else if (currentState == AttemptState.MatchOver)
-        {
-            GUI.Label(
-                centreRect,
-                $"MATCH OVER!!\nYou Stopped {savesThisLevel}  of {TotalAttempts}\nSpace for next day",
-                resultTextStyle);
-        }
+        GUI.Label(new Rect(20, 70, 1400, 40), $"State: {currentState}  |  {attemptInfo}  |  {shotInfo}", debugTextStyle);
     }
 }

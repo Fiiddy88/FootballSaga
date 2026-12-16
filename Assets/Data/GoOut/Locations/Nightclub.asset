@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: Nightclub
   m_EditorClassIdentifier: Assembly-CSharp::EncounterLocation
   displayName: Night Club
-  background: {fileID: 0}
+  background: {fileID: 3023730400549454993, guid: d660f11bfbfded149a3083b0f5543e46, type: 3}

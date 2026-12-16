@@ -41,6 +41,15 @@ public class BallController : MonoBehaviour
     public Vector3 Velocity => simulation.Velocity;
     public bool PlayerHasInterfered => playerSpinThisShot != 0f;
 
+    // Read by the match UI (spin indicator)
+    public bool CounterSpinEnabled => counterSpinEnabled;
+    public float CurrentSpin => simulation.Spin.y;
+    public float CounterAmount => Mathf.Abs(playerSpinThisShot);
+    public float CounterLimit => counterLimitThisShot;
+    public bool IsLockedOut => lockoutTimer > 0f;
+    // Swiping right adds counter-spin when the shot's own spin is negative
+    public bool CorrectSwipeIsRight => shotSpinDirection < 0f;
+
     private void Awake()
     {
         simulation = new BallSimulation(settings, transform.position);
@@ -188,6 +197,11 @@ public class BallController : MonoBehaviour
 
     private void OnGUI()
     {
+        if (!DebugText.Show)
+        {
+            return;
+        }
+
         if (debugTextStyle == null)
         {
             debugTextStyle = new GUIStyle(GUI.skin.label) {fontSize = 32};

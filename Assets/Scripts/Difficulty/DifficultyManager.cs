@@ -45,6 +45,7 @@ public class DifficultyManager : MonoBehaviour
 
     private void OnGUI()
     {
+        if (!DebugText.Show) return;
         if (debugTextStyle == null)
         {
             debugTextStyle = new GUIStyle(GUI.skin.label) { fontSize = 32 };

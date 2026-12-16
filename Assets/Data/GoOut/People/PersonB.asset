@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: PersonB
   m_EditorClassIdentifier: Assembly-CSharp::EncounterPerson
   displayName: Dictator
-  portrait: {fileID: 0}
+  portrait: {fileID: -7057858086669311117, guid: 8c5b327b4d0124146ade792489f45271, type: 3}

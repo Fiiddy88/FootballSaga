@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: FoodTruck
   m_EditorClassIdentifier: Assembly-CSharp::EncounterLocation
   displayName: Food Truck
-  background: {fileID: 0}
+  background: {fileID: 2950952904400365185, guid: 4f18597fecdf88a449985ac7d08820d7, type: 3}

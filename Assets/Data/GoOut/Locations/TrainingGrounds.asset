@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: TrainingGrounds
   m_EditorClassIdentifier: Assembly-CSharp::EncounterLocation
   displayName: Training Grounds
-  background: {fileID: 0}
+  background: {fileID: 3107467205077990425, guid: 8461d65fa26e77943bf236d0f8302717, type: 3}

@@ -35,21 +35,21 @@ public class AttemptSequence : MonoBehaviour
     [Header("Pass")] [SerializeField] private float passSpeed = 15f;
     [SerializeField] private float receiveRadius = 1f;
     [SerializeField] private float reciveDistanceInFront = 0.6f;
-    [Tooltip("If the ball hasn't reached Lessley after this many seconds, the attempt restarts.")]
+    [Tooltip("If the ball hasn't reached the shooter after this many seconds, the attempt restarts.")]
     [SerializeField] private float maxPassTime = 3f;
 
     [Header("Cross")]
     [SerializeField] private float crossSpeed = 14f;
-    [Tooltip("How high (metres) Lessley meets the ball with his head.")]
+    [Tooltip("How high (metres) the shooter meets the ball with his head.")]
     [SerializeField] private float headHeight = 1.8f;
     [SerializeField] private ShotType headerShot;
 
     [Header("Solo")]
-    [Tooltip("How fast Lessley runs while dribbling (metres per second).")]
+    [Tooltip("How fast the shooter runs while dribbling (metres per second).")]
     [SerializeField] private float dribbleSpeed = 6f;
-    [Tooltip("Each touch sends the ball this much faster than Lessley runs.")]
+    [Tooltip("Each touch sends the ball this much faster than the shooter runs.")]
     [SerializeField] private float touchSpeedMultiplier = 1.5f;
-    [Tooltip("Lessley touches the ball again when it's closer than this in front of him.")]
+    [Tooltip("The shooter touches the ball again when it's closer than this in front of him.")]
     [SerializeField] private float touchDistance = 0.8f;
 
     [Header("Free kick")]
@@ -59,10 +59,12 @@ public class AttemptSequence : MonoBehaviour
     [Tooltip("Turn the wall if it stands the wrong way (try 0 or 90).")]
     [SerializeField] private float wallYawOffset = 0f;
     [SerializeField] private ShotType freeKickShot;
-    [Tooltip("Where free kicks aim, e.g. the top corners. Leave empty to use the normal target zones.")]
+    [Tooltip("Where Lessley's free kicks aim, e.g. the top corners. Leave empty to use the normal target zones.")]
     [SerializeField] private Transform[] freeKickTargetZones;
 
-    [Header("Result")] [SerializeField] private float maxShotTime = 4f;
+    [Header("Result")] 
+    [SerializeField] private float maxShotTime = 4f;
+    [SerializeField] private SlowMotion slowMotion;
     [SerializeField] private float ballStoppedSpeed = 0.5f;
     [SerializeField] private float resultDisplayTime = 2f;
 
@@ -70,6 +72,10 @@ public class AttemptSequence : MonoBehaviour
     [SerializeField] private int rivalShotsEach = 5;
 
     [Header("Ronald's end of the pitch")]
+    [SerializeField] private Transform ronald;
+    [Tooltip("The teammate who passes / crosses to Ronald. Leave empty to use the normal passer.")]
+    [SerializeField] private Transform ronaldPasser;
+    [Tooltip("Where Ronald shoots from when a rival day has no Ronald attempts listed.")]
     [SerializeField] private Transform ronaldShotSpot;
     [SerializeField] private Collider ronaldGoalZone;
     [SerializeField] private GoalKeeperController ronaldGoalkeeper;
@@ -89,6 +95,9 @@ public class AttemptSequence : MonoBehaviour
     [SerializeField] private float ronaldMaxCurveIn = 25f;
     [Range(0f, 1f)] [SerializeField] private float ronaldMinHeight = 0.2f;
     [Range(0f, 1f)] [SerializeField] private float ronaldMaxHeight = 0.7f;
+    [Tooltip("Ronald's free kicks aim higher, so they can get over the wall.")]
+    [Range(0f, 1f)] [SerializeField] private float ronaldFreeKickMinHeight = 0.5f;
+    [Range(0f, 1f)] [SerializeField] private float ronaldFreeKickMaxHeight = 0.9f;
 
     [Header("Keeper on Ronald's shots")]
     [SerializeField] private float rivalKeeperSpeedMultiplier = 0.6f;
@@ -109,13 +118,19 @@ public class AttemptSequence : MonoBehaviour
     private int goalsThisLevel;
 
     // Today's attempts (from the season data) and the spots in the scene
-    private readonly List<AttemptDefinition> todaysAttempts = new List<AttemptDefinition>();
+    private readonly List<AttemptDefinition> lessleyAttempts = new List<AttemptDefinition>();
+    private readonly List<AttemptDefinition> ronaldAttempts = new List<AttemptDefinition>();
     private readonly Dictionary<string, AttemptSpot> spotsByName = new Dictionary<string, AttemptSpot>();
     private Vector3 defaultLessleyPosition;
     private Vector3 defaultPasserPosition;
+    private Vector3 defaultRonaldPasserPosition;
     private AttemptDefinition currentAttempt;
     private AttemptSpot currentSpot;
     private Vector3 dribbleEndPosition;
+
+    // Ronald's choice for the current shot (Placement or Power)
+    private ShotType ronaldChosenShot;
+    private float ronaldOutsideDistance;
 
     // Rival match
     private bool isRivalMatch;
@@ -141,29 +156,38 @@ public class AttemptSequence : MonoBehaviour
     public int RonaldRivalGoals => ronaldRivalGoals;
     public bool RonaldWon => ronaldRivalGoals > lessleyRivalGoals;
     public bool RivalDraw => ronaldRivalGoals == lessleyRivalGoals;
-    public AttemptType? CurrentAttemptType => isRonaldsTurn || currentAttempt == null ? null : currentAttempt.type;
+    public AttemptType? CurrentAttemptType => currentAttempt == null ? null : currentAttempt.type;
 
     // With attempts in the season data, the list decides how many. Otherwise the difficulty level does.
-    public int TotalAttempts => todaysAttempts.Count > 0
-        ? todaysAttempts.Count
+    public int TotalAttempts => lessleyAttempts.Count > 0
+        ? lessleyAttempts.Count
         : difficulty.CurrentLevel.attemptsInLevel;
     // ------------------------------------------------------
 
     private int TotalRivalTurns => rivalShotsEach * 2;
+
+    // Whoever is shooting this turn, who passes to him, and the goal he's shooting at
+    private Transform Shooter => isRonaldsTurn ? ronald : lessley;
+    private Transform Passer => isRonaldsTurn && ronaldPasser != null ? ronaldPasser : passer;
     private Collider CurrentGoalZone => isRonaldsTurn ? ronaldGoalZone : goalZone;
+
     private bool IsFreeKick => IsAttemptType(AttemptType.FreeKick);
     private bool IsCross => IsAttemptType(AttemptType.Cross);
     private bool IsSolo => IsAttemptType(AttemptType.Solo);
 
+    // A rival day without Ronald attempts listed: he just shoots from his spot, like before
+    private bool RonaldShootsStraightAway => isRonaldsTurn && currentAttempt == null;
+
     private bool IsAttemptType(AttemptType type)
     {
-        return !isRonaldsTurn && currentAttempt != null && currentAttempt.type == type;
+        return currentAttempt != null && currentAttempt.type == type;
     }
 
     private void Start()
     {
         defaultLessleyPosition = lessley.position;
         defaultPasserPosition = passer.position;
+        defaultRonaldPasserPosition = ronaldPasser != null ? ronaldPasser.position : passer.position;
 
         if (wall != null)
         {
@@ -178,6 +202,14 @@ public class AttemptSequence : MonoBehaviour
         }
 
         isRivalMatch = campaign != null && campaign.CurrentDay.dayType == DayType.RivalMatch;
+        
+        // Ronald and his passer only take part in rival matches
+        ronald.gameObject.SetActive(isRivalMatch);
+
+        if (ronaldPasser != null)
+        {
+            ronaldPasser.gameObject.SetActive(isRivalMatch);
+        }
 
         LoadTodaysAttempts();
         PrepareNextTurn();
@@ -209,11 +241,11 @@ public class AttemptSequence : MonoBehaviour
             case AttemptState.RonaldTurn:
                 if (Keyboard.current.digit1Key.wasPressedThisFrame)
                 {
-                    TakeRonaldShot(ronaldPlacementShot, placementOutsideDistance);
+                    ChooseRonaldShot(ronaldPlacementShot, placementOutsideDistance);
                 }
                 else if (Keyboard.current.digit2Key.wasPressedThisFrame)
                 {
-                    TakeRonaldShot(ronaldPowerShot, powerOutsideDistance);
+                    ChooseRonaldShot(ronaldPowerShot, powerOutsideDistance);
                 }
 
                 break;
@@ -255,76 +287,13 @@ public class AttemptSequence : MonoBehaviour
         }
     }
 
-    // Space pressed: what happens depends on the attempt type
-    private void StartAttempt()
-    {
-        if (IsFreeKick)
-        {
-            TakeShot();
-        }
-        else if (IsCross)
-        {
-            PlayCross();
-        }
-        else if (IsSolo)
-        {
-            currentState = AttemptState.Dribbling;
-        }
-        else
-        {
-            PlayPass();
-        }
-    }
-
-    private void UpdatePass()
-    {
-        bool ballHasArrived = IsCross ? IsBallAtHead() : IsBallAtLessley();
-
-        if (ballHasArrived)
-        {
-            TakeShot();
-            return;
-        }
-
-        // A pass or cross that never reaches Lessley doesn't count: try again
-        passTimer += Time.fixedDeltaTime;
-        if (passTimer > maxPassTime)
-        {
-            PrepareAttempt();
-        }
-    }
-
-    // Lessley runs towards his shooting spot, pushing the ball ahead of him, then shoots
-    private void UpdateDribble()
-    {
-        Vector3 toEnd = dribbleEndPosition - lessley.position;
-        toEnd.y = 0f;
-
-        float stepThisFrame = dribbleSpeed * Time.fixedDeltaTime;
-
-        if (toEnd.magnitude <= stepThisFrame)
-        {
-            lessley.position = new Vector3(dribbleEndPosition.x, lessley.position.y, dribbleEndPosition.z);
-            TakeShot();
-            return;
-        }
-
-        Vector3 runDirection = toEnd.normalized;
-        lessley.position += runDirection * stepThisFrame;
-
-        // Touch the ball forward again when he catches up with it
-        float ballDistanceAhead = Vector3.Dot(ball.Position - lessley.position, runDirection);
-        if (ballDistanceAhead < touchDistance)
-        {
-            Vector3 touchVelocity = runDirection * (dribbleSpeed * touchSpeedMultiplier);
-            ball.Kick(touchVelocity, Vector3.zero, enableCounterSpin: false);
-        }
-    }
+    // ---------------- Setting up a turn ----------------
 
     // Reads today's attempts from the season data and finds every AttemptSpot in the scene
     private void LoadTodaysAttempts()
     {
-        todaysAttempts.Clear();
+        lessleyAttempts.Clear();
+        ronaldAttempts.Clear();
         spotsByName.Clear();
 
         foreach (AttemptSpot spot in FindObjectsByType<AttemptSpot>())
@@ -332,66 +301,59 @@ public class AttemptSequence : MonoBehaviour
             spotsByName[spot.SpotName] = spot;
         }
 
-        if (campaign == null || isRivalMatch || campaign.CurrentDay.attempts == null)
+        if (campaign == null)
         {
             return;
         }
 
-        todaysAttempts.AddRange(campaign.CurrentDay.attempts);
+        DayDefinition today = campaign.CurrentDay;
+
+        if (today.attempts != null)
+        {
+            lessleyAttempts.AddRange(today.attempts);
+        }
+
+        if (isRivalMatch && today.ronaldAttempts != null)
+        {
+            ronaldAttempts.AddRange(today.ronaldAttempts);
+        }
     }
 
     // Normal match: always Lessley. Rival match: Lessley and Ronald take turns, Lessley first.
     private void PrepareNextTurn()
     {
+        if (slowMotion != null)
+        {
+            slowMotion.Cancel();
+        }
+        
         isRonaldsTurn = isRivalMatch && rivalTurnsPlayed % 2 == 1;
 
-        if (isRonaldsTurn)
-        {
-            PrepareRonaldShot();
-        }
-        else
-        {
-            PrepareAttempt();
-        }
-    }
-
-    private void PrepareAttempt()
-    {
         MovePlayersToCurrentSpot();
         SetUpWall();
 
-        // Free kicks and solo runs have no pass, so the passer isn't needed
-        passer.gameObject.SetActive(!IsFreeKick && !IsSolo);
+        // Free kicks, solo runs and Ronald's straight shots have no pass, so the passer isn't needed
+        Passer.gameObject.SetActive(!IsFreeKick && !IsSolo && !RonaldShootsStraightAway);
 
-        Vector3 ballStart;
-        if (IsFreeKick)
-        {
-            ballStart = GetFreeKickBallPosition();
-        }
-        else if (IsSolo)
-        {
-            ballStart = GetDribbleBallPosition();
-        }
-        else
-        {
-            ballStart = GetPasserBallPosition();
-        }
-
-        ball.PlaceAt(ballStart);
+        ball.PlaceAt(GetBallStartPosition());
         ResetKeepers();
-        SetCameraFlipped(false);
-        currentState = AttemptState.WaitingToStart;
+        SetCameraFlipped(isRonaldsTurn);
+
+        currentState = isRonaldsTurn ? AttemptState.RonaldTurn : AttemptState.WaitingToStart;
         currentShotType = null;
     }
 
-    // Moves Lessley and the passer to the spot of the current attempt (or back to where they started)
+    // Moves the shooter (and his passer) to the spot of the current attempt
     private void MovePlayersToCurrentSpot()
     {
-        currentAttempt = attemptsPlayed < todaysAttempts.Count ? todaysAttempts[attemptsPlayed] : null;
+        List<AttemptDefinition> attemptList = isRonaldsTurn ? ronaldAttempts : lessleyAttempts;
+        int attemptIndex = isRivalMatch ? rivalTurnsPlayed / 2 : attemptsPlayed;
+
+        currentAttempt = attemptIndex < attemptList.Count ? attemptList[attemptIndex] : null;
         currentSpot = null;
 
-        Vector3 lessleyTarget = defaultLessleyPosition;
-        Vector3 passerTarget = defaultPasserPosition;
+        Vector3 shooterTarget = isRonaldsTurn ? ronaldShotSpot.position : defaultLessleyPosition;
+        Vector3 passerTarget = isRonaldsTurn ? defaultRonaldPasserPosition : defaultPasserPosition;
 
         if (currentAttempt != null)
         {
@@ -399,9 +361,9 @@ public class AttemptSequence : MonoBehaviour
             {
                 currentSpot = spot;
 
-                if (spot.LessleySpot != null)
+                if (spot.ShooterSpot != null)
                 {
-                    lessleyTarget = spot.LessleySpot.position;
+                    shooterTarget = spot.ShooterSpot.position;
                 }
 
                 if (spot.PasserSpot != null)
@@ -415,19 +377,19 @@ public class AttemptSequence : MonoBehaviour
             }
         }
 
-        // Solo: Lessley starts at the dribble start and runs to his shooting spot
-        dribbleEndPosition = lessleyTarget;
+        // Solo: the shooter starts at the dribble start and runs to his shooting spot
+        dribbleEndPosition = shooterTarget;
         if (IsSolo && currentSpot != null && currentSpot.DribbleStartSpot != null)
         {
-            lessleyTarget = currentSpot.DribbleStartSpot.position;
+            shooterTarget = currentSpot.DribbleStartSpot.position;
         }
 
         // Keep their own height, only move them across the pitch
-        lessley.position = new Vector3(lessleyTarget.x, lessley.position.y, lessleyTarget.z);
-        passer.position = new Vector3(passerTarget.x, passer.position.y, passerTarget.z);
+        Shooter.position = new Vector3(shooterTarget.x, Shooter.position.y, shooterTarget.z);
+        Passer.position = new Vector3(passerTarget.x, Passer.position.y, passerTarget.z);
     }
 
-    // Shows the wall on free kicks: between the ball and the goal, facing the ball
+    // Shows the wall on free kicks: between the ball and the goal being shot at, facing the ball
     private void SetUpWall()
     {
         if (wall == null)
@@ -443,7 +405,7 @@ public class AttemptSequence : MonoBehaviour
         }
 
         Vector3 ballSpot = GetFreeKickBallPosition();
-        Vector3 directionToGoal = GetFlatDirection(ballSpot, goalZone.bounds.center);
+        Vector3 directionToGoal = GetFlatDirection(ballSpot, CurrentGoalZone.bounds.center);
 
         Vector3 wallPosition = currentSpot != null && currentSpot.WallSpot != null
             ? currentSpot.WallSpot.position
@@ -457,22 +419,19 @@ public class AttemptSequence : MonoBehaviour
         wall.rotation = Quaternion.LookRotation(acrossTheShot) * Quaternion.Euler(0f, wallYawOffset, 0f);
     }
 
-    private void PrepareRonaldShot()
+    private Vector3 GetBallStartPosition()
     {
-        Vector3 shotSpot = ronaldShotSpot.position;
-        shotSpot.y = ball.Settings.ballRadius;
-
-        if (wall != null)
+        if (IsFreeKick || RonaldShootsStraightAway)
         {
-            wall.gameObject.SetActive(false);
+            return GetFreeKickBallPosition();
         }
 
-        passer.gameObject.SetActive(true);
-        ball.PlaceAt(shotSpot);
-        ResetKeepers();
-        SetCameraFlipped(true);
-        currentState = AttemptState.RonaldTurn;
-        currentShotType = null;
+        if (IsSolo)
+        {
+            return GetDribbleBallPosition();
+        }
+
+        return GetPasserBallPosition();
     }
 
     private void ResetKeepers()
@@ -493,6 +452,102 @@ public class AttemptSequence : MonoBehaviour
         }
     }
 
+    // ---------------- Playing a turn ----------------
+
+    // Ronald's turn: the player picks Placement or Power, then the attempt plays out
+    private void ChooseRonaldShot(ShotType shotType, float outsideDistance)
+    {
+        ronaldChosenShot = shotType;
+        ronaldOutsideDistance = outsideDistance;
+        StartAttempt();
+    }
+
+    // What happens next depends on the attempt type (same for Lessley and Ronald)
+    private void StartAttempt()
+    {
+        if (IsFreeKick || RonaldShootsStraightAway)
+        {
+            ShootNow();
+        }
+        else if (IsCross)
+        {
+            PlayCross();
+        }
+        else if (IsSolo)
+        {
+            currentState = AttemptState.Dribbling;
+        }
+        else
+        {
+            PlayPass();
+        }
+    }
+
+    private void ShootNow()
+    {
+        if (isRonaldsTurn)
+        {
+            TakeRonaldShot();
+        }
+        else
+        {
+            TakeShot();
+        }
+    }
+    
+    private void PlaySlowMotion()
+    {
+        if (slowMotion != null)
+        {
+            slowMotion.Play();
+        }
+    }
+
+    private void UpdatePass()
+    {
+        bool ballHasArrived = IsCross ? IsBallAtHead() : IsBallAtShooter();
+
+        if (ballHasArrived)
+        {
+            ShootNow();
+            return;
+        }
+
+        // A pass or cross that never reaches the shooter doesn't count: try again
+        passTimer += Time.fixedDeltaTime;
+        if (passTimer > maxPassTime)
+        {
+            PrepareNextTurn();
+        }
+    }
+
+    // The shooter runs towards his shooting spot, pushing the ball ahead of him, then shoots
+    private void UpdateDribble()
+    {
+        Vector3 toEnd = dribbleEndPosition - Shooter.position;
+        toEnd.y = 0f;
+
+        float stepThisFrame = dribbleSpeed * Time.fixedDeltaTime;
+
+        if (toEnd.magnitude <= stepThisFrame)
+        {
+            Shooter.position = new Vector3(dribbleEndPosition.x, Shooter.position.y, dribbleEndPosition.z);
+            ShootNow();
+            return;
+        }
+
+        Vector3 runDirection = toEnd.normalized;
+        Shooter.position += runDirection * stepThisFrame;
+
+        // Touch the ball forward again when he catches up with it
+        float ballDistanceAhead = Vector3.Dot(ball.Position - Shooter.position, runDirection);
+        if (ballDistanceAhead < touchDistance)
+        {
+            Vector3 touchVelocity = runDirection * (dribbleSpeed * touchSpeedMultiplier);
+            ball.Kick(touchVelocity, Vector3.zero, enableCounterSpin: false);
+        }
+    }
+
     private void PlayPass()
     {
         Vector3 passVelocity = ShotAimSolver.SolveLaunchVelocity(
@@ -508,7 +563,7 @@ public class AttemptSequence : MonoBehaviour
         currentState = AttemptState.Passing;
     }
 
-    // A lifted ball from the wing towards Lessley's head
+    // A lifted ball from the wing towards the shooter's head
     private void PlayCross()
     {
         Vector3 crossVelocity = ShotAimSolver.SolveLaunchVelocity(
@@ -524,6 +579,7 @@ public class AttemptSequence : MonoBehaviour
         currentState = AttemptState.Passing;
     }
 
+    // Lessley's shot: aimed inside the goal, the player tries to make it miss
     private void TakeShot()
     {
         bool hasFreeKickZones = freeKickTargetZones != null && freeKickTargetZones.Length > 0;
@@ -564,15 +620,33 @@ public class AttemptSequence : MonoBehaviour
 
         ball.Kick(launchVelocity, shotSpin, enableCounterSpin: true);
         goalkeeper.StartShot(currentTargetZone.position);
+        
+        PlaySlowMotion();
 
         shotTimer = 0f;
         currentState = AttemptState.Shooting;
     }
 
-    // Ronald aims outside the post of HIS goal with a slight outward curve. The player curves it back in.
-    private void TakeRonaldShot(ShotType shotType, float outsideDistance)
+    // Ronald's shot: aimed outside the post of HIS goal with a slight outward curve.
+    // The player curves it back in. Works from a pass, cross (header), free kick or dribble.
+    private void TakeRonaldShot()
     {
-        currentShotType = shotType;
+        ShotType chosenShot = ronaldChosenShot != null ? ronaldChosenShot : ronaldPlacementShot;
+        float outsideDistance = ronaldChosenShot != null ? ronaldOutsideDistance : placementOutsideDistance;
+
+        // A header uses the header's speed; Placement/Power only decides how far outside he aims
+        if (IsCross && headerShot != null)
+        {
+            currentShotType = headerShot;
+        }
+        else if (IsFreeKick && freeKickShot != null)
+        {
+            currentShotType = freeKickShot;
+        }
+        else
+        {
+            currentShotType = chosenShot;
+        }
 
         float ronaldPower = campaign != null ? campaign.State.RonaldPower : 1f;
         float ronaldCurve = campaign != null ? campaign.State.RonaldCurve : 1f;
@@ -583,7 +657,9 @@ public class AttemptSequence : MonoBehaviour
         float halfGoalWidth = (goalRunsAlongZ ? goalBounds.size.z : goalBounds.size.x) / 2f;
 
         float side = Random.value < 0.5f ? -1f : 1f;
-        float heightFraction = Random.Range(ronaldMinHeight, ronaldMaxHeight);
+        float heightFraction = IsFreeKick
+            ? Random.Range(ronaldFreeKickMinHeight, ronaldFreeKickMaxHeight)
+            : Random.Range(ronaldMinHeight, ronaldMaxHeight);
 
         Vector3 targetPoint = goalBounds.center + acrossGoal * (side * (halfGoalWidth + outsideDistance));
         targetPoint.y = goalBounds.min.y + goalBounds.size.y * heightFraction;
@@ -595,7 +671,7 @@ public class AttemptSequence : MonoBehaviour
         float outwardSpinSign = Mathf.Sign(Vector3.Dot(curveFromPositiveSpin, outwardDirection));
         Vector3 shotSpin = Vector3.up * (ronaldOutwardSpin * outwardSpinSign);
 
-        float shotSpeed = shotType.shotSpeed * ronaldPower;
+        float shotSpeed = currentShotType.shotSpeed * ronaldPower;
 
         Vector3 launchVelocity = ShotAimSolver.SolveLaunchVelocity(
             ball.Settings,
@@ -609,10 +685,14 @@ public class AttemptSequence : MonoBehaviour
             counterSpinMultiplier: ronaldCurveControl * ronaldCurve,
             maxCounterSpin: ronaldMaxCurveIn * ronaldCurve);
         ronaldGoalkeeper.StartTrackingShot(rivalKeeperSpeedMultiplier, rivalKeeperExtraDelay);
+        
+        PlaySlowMotion();
 
         shotTimer = 0f;
         currentState = AttemptState.Shooting;
     }
+
+    // ---------------- Results ----------------
 
     private void CheckShotResult()
     {
@@ -711,7 +791,7 @@ public class AttemptSequence : MonoBehaviour
 
         if (attemptsPlayed < TotalAttempts)
         {
-            PrepareAttempt();
+            PrepareNextTurn();
             return;
         }
 
@@ -741,7 +821,9 @@ public class AttemptSequence : MonoBehaviour
         }
     }
 
-    private bool IsBallAtLessley()
+    // ---------------- Positions ----------------
+
+    private bool IsBallAtShooter()
     {
         return Vector3.Distance(ball.Position, GetReceivePoint()) <= receiveRadius;
     }
@@ -753,39 +835,39 @@ public class AttemptSequence : MonoBehaviour
 
     private Vector3 GetPasserBallPosition()
     {
-        Vector3 directionToLessley = GetFlatDirection(passer.position, lessley.position);
-        Vector3 ballSpot = passer.position + directionToLessley * 0.6f;
+        Vector3 directionToShooter = GetFlatDirection(Passer.position, Shooter.position);
+        Vector3 ballSpot = Passer.position + directionToShooter * 0.6f;
         ballSpot.y = ball.Settings.ballRadius;
         return ballSpot;
     }
 
-    // Free kick: the ball lies just in front of Lessley, towards the goal
+    // Free kick (or a straight shot): the ball lies just in front of the shooter, towards the goal
     private Vector3 GetFreeKickBallPosition()
     {
-        Vector3 directionToGoal = GetFlatDirection(lessley.position, goalZone.bounds.center);
-        Vector3 ballSpot = lessley.position + directionToGoal * reciveDistanceInFront;
+        Vector3 directionToGoal = GetFlatDirection(Shooter.position, CurrentGoalZone.bounds.center);
+        Vector3 ballSpot = Shooter.position + directionToGoal * reciveDistanceInFront;
         ballSpot.y = ball.Settings.ballRadius;
         return ballSpot;
     }
 
-    // Solo: the ball starts at Lessley's feet, in the direction he's going to run
+    // Solo: the ball starts at the shooter's feet, in the direction he's going to run
     private Vector3 GetDribbleBallPosition()
     {
-        Vector3 runDirection = GetFlatDirection(lessley.position, dribbleEndPosition);
-        Vector3 ballSpot = lessley.position + runDirection * reciveDistanceInFront;
+        Vector3 runDirection = GetFlatDirection(Shooter.position, dribbleEndPosition);
+        Vector3 ballSpot = Shooter.position + runDirection * reciveDistanceInFront;
         ballSpot.y = ball.Settings.ballRadius;
         return ballSpot;
     }
 
     private Vector3 GetReceivePoint()
     {
-        Vector3 directionToPasser = GetFlatDirection(lessley.position, passer.position);
-        Vector3 recivePoint = lessley.position + directionToPasser * reciveDistanceInFront;
+        Vector3 directionToPasser = GetFlatDirection(Shooter.position, Passer.position);
+        Vector3 recivePoint = Shooter.position + directionToPasser * reciveDistanceInFront;
         recivePoint.y = ball.Settings.ballRadius;
         return recivePoint;
     }
 
-    // Cross: the ball is met at head height, just in front of Lessley
+    // Cross: the ball is met at head height, just in front of the shooter
     private Vector3 GetHeadPoint()
     {
         Vector3 headPoint = GetReceivePoint();
@@ -813,11 +895,12 @@ public class AttemptSequence : MonoBehaviour
             debugTextStyle = new GUIStyle(GUI.skin.label) { fontSize = 28 };
         }
 
+        string shooterName = isRonaldsTurn ? "Ronald" : "Lessley";
         string attemptInfo = currentAttempt != null ? $"{currentAttempt.type} @ {currentAttempt.spotName}" : "Default spot";
         string shotInfo = currentShotType != null && currentTargetZone != null
             ? $"{currentShotType.displayName} -> {currentTargetZone.name}"
             : "";
 
-        GUI.Label(new Rect(20, 70, 1400, 40), $"State: {currentState}  |  {attemptInfo}  |  {shotInfo}", debugTextStyle);
+        GUI.Label(new Rect(20, 70, 1600, 40), $"{shooterName}  |  State: {currentState}  |  {attemptInfo}  |  {shotInfo}", debugTextStyle);
     }
 }

@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: PlacementShot
   m_EditorClassIdentifier: Assembly-CSharp::ShotType
   displayName: Placement
-  shotSpeed: 20
+  shotSpeed: 15
   sideSpin: 20

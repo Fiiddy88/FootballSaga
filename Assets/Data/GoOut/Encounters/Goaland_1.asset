@@ -10,27 +10,33 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b0d6af4c8a36ba14f96cd47a6f3c8b98, type: 3}
-  m_Name: PersonA_2
+  m_Name: Goaland_1
   m_EditorClassIdentifier: Assembly-CSharp::Encounter
   person: {fileID: 11400000, guid: 3453ef8de6270ef4aa0745399538b35d, type: 2}
-  meetingNumber: 2
-  location: {fileID: 11400000, guid: 8002dc31e7e7c3f4cbb86b8dd603c72f, type: 2}
+  meetingNumber: 1
+  location: {fileID: 11400000, guid: a8566fe9d80c0ed4baee10507caef101, type: 2}
   dialogueLines:
   - speaker: 0
-    text: Oh, there is that Viking again
-  - speaker: 1
-    text: '*sobs*'
+    text: Hmm... isn't that the goal-scoring viking? Maybe he can give me some tips.
   - speaker: 0
-    text: Whats wrong buddy?
+    text: Hey! Over here! I have a question for you!
   - speaker: 1
-    text: Row
+    text: Row?
+  - speaker: 0
+    text: Uh... can you help me with my goal scoring?
+  - speaker: 1
+    text: Rooow!
+  - speaker: 0
+    text: Yes, yes, row, row, row your boat. Can you help me or not?
+  - speaker: 1
+    text: ROOOOOOW!!!
   choices:
-  - answerText: Row
+  - answerText: ROOOOOOW!!!
     outcome: 0
-    responseText: Row :)
-  - answerText: ROOOOOOOOOW
+    responseText: ROOOOOOOOOW!!!
+  - answerText: Row?
     outcome: 1
-    responseText: Row
+    responseText: Rooow...?
   - answerText: What?
     outcome: 2
-    responseText: Row :(
+    responseText: '*mean mugs you*'

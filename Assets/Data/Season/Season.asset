@@ -17,39 +17,175 @@ MonoBehaviour:
     dayType: 0
     competitionName: League Game
     difficulty: {fileID: 11400000, guid: 9a7a4d886354b6d43ac3840c1eb24f39, type: 2}
+    attempts:
+    - spotName: Pass_Centre
+      type: 0
+    - spotName: Pass_Left
+      type: 0
+    - spotName: Pass_Right
+      type: 0
+    ronaldAttempts: []
   - displayName: Day 2
     dayType: 0
     competitionName: League Game
-    difficulty: {fileID: 11400000, guid: 9a7a4d886354b6d43ac3840c1eb24f39, type: 2}
+    difficulty: {fileID: 11400000, guid: 09c53622abf942046969479eba10b60f, type: 2}
+    attempts:
+    - spotName: FreeKick_Centre
+      type: 1
+    - spotName: FreeKick_Left
+      type: 1
+    - spotName: FreeKick_Right
+      type: 1
+    ronaldAttempts: []
   - displayName: Day 3
     dayType: 1
     competitionName: PooPoo Cup - Group Stage
-    difficulty: {fileID: 11400000, guid: 09c53622abf942046969479eba10b60f, type: 2}
+    difficulty: {fileID: 11400000, guid: 272558c9d90963d4d8675f81cc6e84c5, type: 2}
+    attempts:
+    - spotName: Pass_Right
+      type: 0
+    - spotName: Pass_Centre
+      type: 0
+    - spotName: FreeKick_Left
+      type: 1
+    - spotName: FreeKick_Centre
+      type: 1
+    - spotName: Cross_Right
+      type: 2
+    ronaldAttempts:
+    - spotName: R_Pass_Left
+      type: 0
+    - spotName: R_Pass_Right
+      type: 0
+    - spotName: R_FreeKick_Centre
+      type: 1
+    - spotName: R_FreeKick_Right
+      type: 1
+    - spotName: R_Solo_Centre
+      type: 3
   - displayName: Day 4
     dayType: 0
     competitionName: League Game
-    difficulty: {fileID: 11400000, guid: 09c53622abf942046969479eba10b60f, type: 2}
+    difficulty: {fileID: 11400000, guid: 49eab768dc2054d4581d03ccc412630f, type: 2}
+    attempts:
+    - spotName: Cross_Left
+      type: 2
+    - spotName: Cross_Centre
+      type: 2
+    - spotName: Cross_Right
+      type: 2
+    ronaldAttempts: []
   - displayName: Day 5
     dayType: 0
     competitionName: League Game
-    difficulty: {fileID: 11400000, guid: 09c53622abf942046969479eba10b60f, type: 2}
+    difficulty: {fileID: 11400000, guid: e296e3d03f95a1b40899903eb011e175, type: 2}
+    attempts:
+    - spotName: Solo_Left
+      type: 3
+    - spotName: Solo_Right
+      type: 3
+    - spotName: Solo_Centre
+      type: 3
+    ronaldAttempts: []
   - displayName: Day 6
     dayType: 1
     competitionName: TITLE MATCH
-    difficulty: {fileID: 11400000, guid: 272558c9d90963d4d8675f81cc6e84c5, type: 2}
+    difficulty: {fileID: 11400000, guid: 76e435dd2ed6db340ac35f39563e4fc1, type: 2}
+    attempts:
+    - spotName: Cross_Right
+      type: 2
+    - spotName: Cross_Centre
+      type: 2
+    - spotName: Solo_Right
+      type: 0
+    - spotName: Solo_Left
+      type: 0
+    - spotName: Pass_Centre
+      type: 0
+    ronaldAttempts:
+    - spotName: R_Cross_Left
+      type: 2
+    - spotName: R_Cross_Right
+      type: 2
+    - spotName: R_Solo_Centre
+      type: 3
+    - spotName: R_Solo_Left
+      type: 3
+    - spotName: R_Pass_Right
+      type: 0
   - displayName: Day 7
     dayType: 0
     competitionName: League Game
-    difficulty: {fileID: 11400000, guid: 272558c9d90963d4d8675f81cc6e84c5, type: 2}
+    difficulty: {fileID: 11400000, guid: 32ea9f6c65e8d8847a037795adc54ba5, type: 2}
+    attempts:
+    - spotName: Solo_Right
+      type: 3
+    - spotName: Pass_Left
+      type: 0
+    - spotName: Cross_Left
+      type: 2
+    ronaldAttempts: []
   - displayName: Day 8
     dayType: 0
     competitionName: League Game
-    difficulty: {fileID: 11400000, guid: 272558c9d90963d4d8675f81cc6e84c5, type: 2}
+    difficulty: {fileID: 11400000, guid: 2bb14e2f82d3a624c9072b7dd9350067, type: 2}
+    attempts:
+    - spotName: FreeKick_Left
+      type: 1
+    - spotName: Cross_Right
+      type: 2
+    - spotName: Solo_Right
+      type: 3
+    ronaldAttempts: []
   - displayName: Day 9
     dayType: 1
     competitionName: POOPOO CUP FINAL
-    difficulty: {fileID: 11400000, guid: 272558c9d90963d4d8675f81cc6e84c5, type: 2}
+    difficulty: {fileID: 11400000, guid: 3226ec15bdd94ed4e80e2ff8e356d83a, type: 2}
+    attempts:
+    - spotName: Pass_Centre
+      type: 0
+    - spotName: FreeKick_Right
+      type: 1
+    - spotName: Cross_Right
+      type: 2
+    - spotName: Solo_Left
+      type: 3
+    - spotName: Solo_Centre
+      type: 3
+    ronaldAttempts:
+    - spotName: R_Solo_Centre
+      type: 3
+    - spotName: R_Solo_Right
+      type: 3
+    - spotName: R_Cross_Left
+      type: 0
+    - spotName: R_Cross_Centre
+      type: 0
+    - spotName: R_Solo_Centre
+      type: 3
   - displayName: Day 10
     dayType: 1
     competitionName: WORLD CUP
-    difficulty: {fileID: 11400000, guid: 272558c9d90963d4d8675f81cc6e84c5, type: 2}
+    difficulty: {fileID: 11400000, guid: de530bc1617209b42bb4fbeceaef4add, type: 2}
+    attempts:
+    - spotName: Solo_Centre
+      type: 3
+    - spotName: Solo_Left
+      type: 3
+    - spotName: Cross_Right
+      type: 2
+    - spotName: Pass_Left
+      type: 0
+    - spotName: FreeKick_Centre
+      type: 1
+    ronaldAttempts:
+    - spotName: R_FreeKick_Centre
+      type: 1
+    - spotName: R_Pass_Left
+      type: 0
+    - spotName: R_Cross_Right
+      type: 2
+    - spotName: R_Solo_Left
+      type: 3
+    - spotName: R_Solo_Centre
+      type: 3

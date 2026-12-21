@@ -15,13 +15,13 @@ public enum AttemptType
     Solo
 }
 
-// One of Lessley's attempts in a match: what kind, and which spot in the scene
+// One attempt in a match: which spot in the scene, and what kind
 [Serializable]
 public class AttemptDefinition
 {
-    public AttemptType type;
     [Tooltip("The exact name of an AttemptSpot object in the Match scene.")]
     public string spotName;
+    public AttemptType type;
 }
 
 [Serializable]
@@ -31,8 +31,10 @@ public class DayDefinition
     public DayType dayType;
     public string competitionName;
     public DifficultyLevel difficulty;
-    [Tooltip("Lessley's attempts this day (normal matches). Leave empty to use the old setup.")]
+    [Tooltip("Lessley's attempts. Normal match: usually 3. Rival match: one per shot (5).")]
     public AttemptDefinition[] attempts;
+    [Tooltip("Rival match only: Ronald's attempts, one per shot (5). Spots at Ronald's end of the pitch.")]
+    public AttemptDefinition[] ronaldAttempts;
 }
 
 [CreateAssetMenu(fileName = "NewSeason", menuName = "FootballSaga/Season Data")]

@@ -1809,7 +1809,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f9e36c6e7a7083c4c9b9f0e4a3bb0011, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CampaignManager
-  season: {fileID: 11400000, guid: 71fd7a1b7b7186645b82b82c1f2eff21, type: 2}
+  season: {fileID: 11400000, guid: feb275cd0bca2a843964cb91af6b74e5, type: 2}
   startSceneName: StartScreen
   hubSceneName: Hub
   matchSceneName: Match

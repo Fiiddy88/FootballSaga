@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DifficultyLevel
   displayName: Level 3
   attemptsInLevel: 3
-  shotSpeedMultiplier: 1.4
-  shotSpinMultiplier: 1.6
-  counterSpinPerMousePixel: 0.01
+  shotSpeedMultiplier: 1.08
+  shotSpinMultiplier: 1.1
+  counterSpinPerMousePixel: 0.018

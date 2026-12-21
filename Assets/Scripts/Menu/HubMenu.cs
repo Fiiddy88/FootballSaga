@@ -89,7 +89,7 @@ public class HubMenu : MonoBehaviour
     public void ChooseSabotage()
     {
         campaign.State.ChangeLessley(-sabotageAmount, -sabotageAmount);
-        ShowResult($"Ronald upgraded the robotic device\nLessley's Speed and Spin -{ToPercent(sabotageAmount)}%");
+        ShowResult($"Ronald upgraded the robotic device\nLessley's Curve and Power -{ToPercent(sabotageAmount)}%");
     }
 
     // Hooked to the Go Out button

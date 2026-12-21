@@ -217,6 +217,7 @@ public class AttemptSequence : MonoBehaviour
 
     private void Update()
     {
+        if (PauseMenu.IsPaused) return;
         bool canRestartAttempt = currentState == AttemptState.WaitingToStart
                                  || currentState == AttemptState.Passing
                                  || currentState == AttemptState.Dribbling

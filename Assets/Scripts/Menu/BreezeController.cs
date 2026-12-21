@@ -33,6 +33,7 @@ public class BreezeController : MonoBehaviour
 
     private void Update()
     {
+        if (PauseMenu.IsPaused) return;
         float gust = GetGust();
         float windStrength = Mathf.Lerp(calmStrength, gustStrength, gust);
         Vector3 wind = windDirection.normalized * windStrength;

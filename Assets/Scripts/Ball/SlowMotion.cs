@@ -1,77 +1,88 @@
-using System.Collections;
 using UnityEngine;
 
-// Slows the whole game down for a moment right after a shot, so the player can see
-// which way the ball curves and react. Then eases back to normal speed.
+// Slows time down right after a shot so the player can see where to swipe.
+// Works together with the pause menu: while paused, time is 0, and the slow motion
+// continues where it left off when the game resumes.
 public class SlowMotion : MonoBehaviour
 {
-    [Tooltip("How slow the game runs during the effect (0.3 = 30% speed).")]
-    [Range(0.05f, 1f)] [SerializeField] private float slowTimeScale = 0.3f;
-    [Tooltip("How long (real seconds) the game stays slow.")]
+    [SerializeField] private float slowTimeScale = 0.3f;
+    [Tooltip("How long (real seconds) it stays slow.")]
     [SerializeField] private float slowDuration = 0.7f;
-    [Tooltip("How long (real seconds) it takes to speed back up.")]
+    [Tooltip("How long (real seconds) it takes to get back to normal speed.")]
     [SerializeField] private float recoverDuration = 0.4f;
 
-    private float normalFixedDeltaTime;
-    private Coroutine slowMotionRoutine;
+    private float defaultFixedDeltaTime;
+    private float effectTimer;
+    private float currentScale = 1f;
+    private bool isPlaying;
 
     private void Awake()
     {
-        normalFixedDeltaTime = Time.fixedDeltaTime;
+        defaultFixedDeltaTime = Time.fixedDeltaTime;
     }
 
     public void Play()
     {
-        if (slowMotionRoutine != null)
-        {
-            StopCoroutine(slowMotionRoutine);
-        }
-
-        slowMotionRoutine = StartCoroutine(SlowMotionRoutine());
+        effectTimer = 0f;
+        isPlaying = true;
+        currentScale = slowTimeScale;
+        Apply();
     }
 
-    // Back to normal speed straight away (e.g. when an attempt is restarted)
     public void Cancel()
     {
-        if (slowMotionRoutine != null)
+        isPlaying = false;
+        currentScale = 1f;
+        Apply();
+    }
+
+    private void Update()
+    {
+        if (!isPlaying || PauseMenu.IsPaused)
         {
-            StopCoroutine(slowMotionRoutine);
-            slowMotionRoutine = null;
+            return;
         }
 
-        SetTimeScale(1f);
-    }
+        effectTimer += Time.unscaledDeltaTime;
 
-    private IEnumerator SlowMotionRoutine()
-    {
-        SetTimeScale(slowTimeScale);
-
-        // Real time, so the wait isn't slowed down by the effect itself
-        yield return new WaitForSecondsRealtime(slowDuration);
-
-        float elapsed = 0f;
-        while (elapsed < recoverDuration)
+        if (effectTimer <= slowDuration)
         {
-            elapsed += Time.unscaledDeltaTime;
-            float progress = Mathf.SmoothStep(0f, 1f, elapsed / recoverDuration);
-            SetTimeScale(Mathf.Lerp(slowTimeScale, 1f, progress));
-            yield return null;
+            currentScale = slowTimeScale;
+        }
+        else
+        {
+            float recoverProgress = (effectTimer - slowDuration) / recoverDuration;
+
+            if (recoverProgress >= 1f)
+            {
+                currentScale = 1f;
+                isPlaying = false;
+            }
+            else
+            {
+                currentScale = Mathf.Lerp(slowTimeScale, 1f, recoverProgress);
+            }
         }
 
-        SetTimeScale(1f);
-        slowMotionRoutine = null;
+        Apply();
     }
 
-    // The physics step is scaled too, so the ball moves smoothly instead of stuttering
-    private void SetTimeScale(float timeScale)
+    // Sets the game speed: 0 while paused, otherwise the slow motion speed (or normal)
+    public void Apply()
     {
-        Time.timeScale = timeScale;
-        Time.fixedDeltaTime = normalFixedDeltaTime * timeScale;
+        float scale = PauseMenu.IsPaused ? 0f : currentScale;
+        Time.timeScale = scale;
+
+        // Physics steps must never be 0, so only scale them while the game is running
+        if (scale > 0f)
+        {
+            Time.fixedDeltaTime = defaultFixedDeltaTime * scale;
+        }
     }
 
-    // Safety: never leave the game stuck in slow motion (e.g. when the scene changes)
     private void OnDisable()
     {
-        SetTimeScale(1f);
+        Time.timeScale = 1f;
+        Time.fixedDeltaTime = defaultFixedDeltaTime;
     }
 }

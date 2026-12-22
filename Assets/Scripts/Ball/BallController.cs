@@ -53,6 +53,7 @@ public class BallController : MonoBehaviour
     private void Awake()
     {
         simulation = new BallSimulation(settings, transform.position);
+        simulation.PlaysSounds = true;
     }
 
     private void Start()

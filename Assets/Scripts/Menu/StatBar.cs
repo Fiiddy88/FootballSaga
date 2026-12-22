@@ -94,6 +94,7 @@ public class StatBar : MonoBehaviour
         int changeInPercent = Mathf.RoundToInt(change * 100f);
         popupText.text = changeInPercent > 0 ? $"+{changeInPercent}" : $"{changeInPercent}";
         Color colour = changeInPercent > 0 ? increaseColour : decreaseColour;
+        AudioManager.Play(changeInPercent > 0 ? SoundEffect.StatUp : SoundEffect.StatDown);
 
         if (popupRoutine != null)
         {

@@ -9,6 +9,11 @@ public class BallSimulation
    private readonly BallSettings settings;
    private readonly bool collisionsEnabled;
    
+   public bool PlaysSounds { get; set; }
+
+   private const float MinimumHitSoundSpeed = 2f;
+   private const string GoalPostLayerName = "Goal Post";
+   
    public BallSimulation(BallSettings settings, Vector3 startPosition, bool collisionsEnabled = true)
    {
       this.settings = settings;
@@ -95,12 +100,33 @@ public class BallSimulation
 
       if (hitSomething)
       {
+         PlayHitSound(hit.collider);
          Position += moveDirection * hit.distance;
          Velocity = Vector3.Reflect(Velocity, hit.normal) * settings.postBounciness;
       }
       else
       {
          Position += movement;
+      }
+   }
+   
+   private void PlayHitSound(Collider hitCollider)
+   {
+      // Slow rolls against the post shouldn't clang every frame
+      if (!PlaysSounds || Velocity.magnitude < MinimumHitSoundSpeed)
+      {
+         return;
+      }
+
+      if (hitCollider.GetComponentInParent<GoalKeeperController>() != null)
+      {
+         AudioManager.Play(SoundEffect.KeeperSave);
+         return;
+      }
+
+      if (LayerMask.LayerToName(hitCollider.gameObject.layer) == GoalPostLayerName)
+      {
+         AudioManager.Play(SoundEffect.PostHit);
       }
    }
 

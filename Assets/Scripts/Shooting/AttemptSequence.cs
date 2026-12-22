@@ -213,6 +213,7 @@ public class AttemptSequence : MonoBehaviour
 
         LoadTodaysAttempts();
         PrepareNextTurn();
+        AudioManager.Play(SoundEffect.Whistle);
     }
 
     private void Update()
@@ -560,6 +561,7 @@ public class AttemptSequence : MonoBehaviour
             Time.fixedDeltaTime);
 
         ball.Kick(passVelocity, Vector3.zero, enableCounterSpin: false);
+        AudioManager.Play(SoundEffect.Kick);
         passTimer = 0f;
         currentState = AttemptState.Passing;
     }
@@ -576,6 +578,7 @@ public class AttemptSequence : MonoBehaviour
             Time.fixedDeltaTime);
 
         ball.Kick(crossVelocity, Vector3.zero, enableCounterSpin: false);
+        AudioManager.Play(SoundEffect.Kick);
         passTimer = 0f;
         currentState = AttemptState.Passing;
     }
@@ -620,6 +623,7 @@ public class AttemptSequence : MonoBehaviour
             Time.fixedDeltaTime);
 
         ball.Kick(launchVelocity, shotSpin, enableCounterSpin: true);
+        AudioManager.Play(SoundEffect.Kick);
         goalkeeper.StartShot(currentTargetZone.position);
         
         PlaySlowMotion();
@@ -685,6 +689,7 @@ public class AttemptSequence : MonoBehaviour
         ball.Kick(launchVelocity, shotSpin, enableCounterSpin: true,
             counterSpinMultiplier: ronaldCurveControl * ronaldCurve,
             maxCounterSpin: ronaldMaxCurveIn * ronaldCurve);
+        AudioManager.Play(SoundEffect.Kick);
         ronaldGoalkeeper.StartTrackingShot(rivalKeeperSpeedMultiplier, rivalKeeperExtraDelay);
         
         PlaySlowMotion();
@@ -717,6 +722,16 @@ public class AttemptSequence : MonoBehaviour
 
     private void FinishCurrentShot(bool wasGoal)
     {
+        if (wasGoal)
+        {
+            AudioManager.Play(SoundEffect.NetHit);
+            AudioManager.Play(SoundEffect.CrowdCheer);
+        }
+        else
+        {
+            AudioManager.Play(SoundEffect.CrowdGroan);
+        }
+
         if (isRonaldsTurn)
         {
             FinishRonaldShot(wasGoal);
@@ -795,7 +810,8 @@ public class AttemptSequence : MonoBehaviour
             PrepareNextTurn();
             return;
         }
-
+        
+        AudioManager.Play(SoundEffect.Whistle);
         currentState = AttemptState.MatchOver;
     }
 
@@ -807,6 +823,7 @@ public class AttemptSequence : MonoBehaviour
             campaign.State.RecordRivalMatch(RonaldWon);
         }
 
+        AudioManager.Play(SoundEffect.Whistle);
         currentState = AttemptState.MatchOver;
     }
 

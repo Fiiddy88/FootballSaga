@@ -14,7 +14,8 @@ public class AttemptSequence : MonoBehaviour
         RonaldTurn,
         ShowingResult,
         MatchOver,
-        SeasonOver
+        SeasonOver,
+        WindingUp
     }
 
     [Header("References")] [SerializeField]
@@ -62,7 +63,13 @@ public class AttemptSequence : MonoBehaviour
     [Tooltip("Where Lessley's free kicks aim, e.g. the top corners. Leave empty to use the normal target zones.")]
     [SerializeField] private Transform[] freeKickTargetZones;
 
-    [Header("Result")] 
+    [Header("Shot wind-up")]
+    [Tooltip("Seconds from the start of the kick animation until the foot hits the ball. The ball waits at his feet this long.")]
+    [SerializeField] private float kickContactDelay = 0.4f;
+    [Tooltip("Same for headers. 0 = the header happens straight away.")]
+    [SerializeField] private float headerContactDelay = 0f;
+
+    [Header("Result")]
     [SerializeField] private float maxShotTime = 4f;
     [SerializeField] private SlowMotion slowMotion;
     [SerializeField] private float ballStoppedSpeed = 0.5f;
@@ -111,6 +118,7 @@ public class AttemptSequence : MonoBehaviour
     private float shotTimer;
     private float passTimer;
     private float resultTimer;
+    private float windUpTimer;
     private bool lastAttemptWasGoal;
 
     private int attemptsPlayed;
@@ -202,7 +210,7 @@ public class AttemptSequence : MonoBehaviour
         }
 
         isRivalMatch = campaign != null && campaign.CurrentDay.dayType == DayType.RivalMatch;
-        
+
         // Ronald and his passer only take part in rival matches
         ronald.gameObject.SetActive(isRivalMatch);
 
@@ -222,6 +230,7 @@ public class AttemptSequence : MonoBehaviour
         bool canRestartAttempt = currentState == AttemptState.WaitingToStart
                                  || currentState == AttemptState.Passing
                                  || currentState == AttemptState.Dribbling
+                                 || currentState == AttemptState.WindingUp
                                  || currentState == AttemptState.Shooting;
 
         if (Keyboard.current.rKey.wasPressedThisFrame && canRestartAttempt)
@@ -283,6 +292,10 @@ public class AttemptSequence : MonoBehaviour
                 UpdateDribble();
                 break;
 
+            case AttemptState.WindingUp:
+                UpdateWindUp();
+                break;
+
             case AttemptState.Shooting:
                 CheckShotResult();
                 break;
@@ -328,7 +341,7 @@ public class AttemptSequence : MonoBehaviour
         {
             slowMotion.Cancel();
         }
-        
+
         isRonaldsTurn = isRivalMatch && rivalTurnsPlayed % 2 == 1;
 
         MovePlayersToCurrentSpot();
@@ -339,6 +352,7 @@ public class AttemptSequence : MonoBehaviour
 
         ball.PlaceAt(GetBallStartPosition());
         ResetKeepers();
+        ResetPlayerAnimations();
         SetCameraFlipped(isRonaldsTurn);
 
         currentState = isRonaldsTurn ? AttemptState.RonaldTurn : AttemptState.WaitingToStart;
@@ -478,6 +492,11 @@ public class AttemptSequence : MonoBehaviour
         else if (IsSolo)
         {
             currentState = AttemptState.Dribbling;
+            Animate(Shooter, shooterAnimation =>
+            {
+                shooterAnimation.PlayRun();
+                shooterAnimation.FaceTowards(dribbleEndPosition);
+            });
         }
         else
         {
@@ -485,7 +504,51 @@ public class AttemptSequence : MonoBehaviour
         }
     }
 
+    // The ball has reached the shooter: stop it at his feet and start the kick animation.
+    // The real shot happens when his foot reaches the ball (after the contact delay).
     private void ShootNow()
+    {
+        float contactDelay = IsCross ? headerContactDelay : kickContactDelay;
+
+        Animate(Shooter, shooterAnimation =>
+        {
+            shooterAnimation.FaceTowards(CurrentGoalZone.transform);
+            if (IsCross)
+            {
+                shooterAnimation.PlayHeader();
+            }
+            else
+            {
+                shooterAnimation.PlayKick();
+            }
+        });
+
+        if (contactDelay <= 0f)
+        {
+            ShootTheBall();
+            return;
+        }
+
+        // Ground ball: stop it where it is so it waits for the foot
+        if (!IsCross)
+        {
+            ball.PlaceAt(ball.Position);
+        }
+
+        windUpTimer = contactDelay;
+        currentState = AttemptState.WindingUp;
+    }
+
+    private void UpdateWindUp()
+    {
+        windUpTimer -= Time.fixedDeltaTime;
+        if (windUpTimer <= 0f)
+        {
+            ShootTheBall();
+        }
+    }
+
+    private void ShootTheBall()
     {
         if (isRonaldsTurn)
         {
@@ -496,7 +559,7 @@ public class AttemptSequence : MonoBehaviour
             TakeShot();
         }
     }
-    
+
     private void PlaySlowMotion()
     {
         if (slowMotion != null)
@@ -562,6 +625,7 @@ public class AttemptSequence : MonoBehaviour
 
         ball.Kick(passVelocity, Vector3.zero, enableCounterSpin: false);
         AudioManager.Play(SoundEffect.Kick);
+        Animate(Passer, passerAnimation => passerAnimation.PlayPass());
         passTimer = 0f;
         currentState = AttemptState.Passing;
     }
@@ -579,6 +643,7 @@ public class AttemptSequence : MonoBehaviour
 
         ball.Kick(crossVelocity, Vector3.zero, enableCounterSpin: false);
         AudioManager.Play(SoundEffect.Kick);
+        Animate(Passer, passerAnimation => passerAnimation.PlayPass());
         passTimer = 0f;
         currentState = AttemptState.Passing;
     }
@@ -625,7 +690,7 @@ public class AttemptSequence : MonoBehaviour
         ball.Kick(launchVelocity, shotSpin, enableCounterSpin: true);
         AudioManager.Play(SoundEffect.Kick);
         goalkeeper.StartShot(currentTargetZone.position);
-        
+
         PlaySlowMotion();
 
         shotTimer = 0f;
@@ -691,7 +756,7 @@ public class AttemptSequence : MonoBehaviour
             maxCounterSpin: ronaldMaxCurveIn * ronaldCurve);
         AudioManager.Play(SoundEffect.Kick);
         ronaldGoalkeeper.StartTrackingShot(rivalKeeperSpeedMultiplier, rivalKeeperExtraDelay);
-        
+
         PlaySlowMotion();
 
         shotTimer = 0f;
@@ -722,6 +787,18 @@ public class AttemptSequence : MonoBehaviour
 
     private void FinishCurrentShot(bool wasGoal)
     {
+        Animate(Shooter, shooterAnimation =>
+        {
+            if (wasGoal)
+            {
+                shooterAnimation.PlayCelebrate();
+            }
+            else
+            {
+                shooterAnimation.PlayDisappointed();
+            }
+        });
+
         if (wasGoal)
         {
             AudioManager.Play(SoundEffect.NetHit);
@@ -810,7 +887,7 @@ public class AttemptSequence : MonoBehaviour
             PrepareNextTurn();
             return;
         }
-        
+
         AudioManager.Play(SoundEffect.Whistle);
         currentState = AttemptState.MatchOver;
     }
@@ -837,6 +914,39 @@ public class AttemptSequence : MonoBehaviour
         {
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
+    }
+
+    // ---------------- Animations ----------------
+
+    // Runs an animation command on a player, if he has a PlayerAnimation (the capsules don't)
+    private static void Animate(Transform player, System.Action<PlayerAnimation> command)
+    {
+        if (player == null)
+        {
+            return;
+        }
+
+        PlayerAnimation playerAnimation = player.GetComponent<PlayerAnimation>();
+        if (playerAnimation != null)
+        {
+            command(playerAnimation);
+        }
+    }
+
+    // New turn: everyone stands, the shooter watches the ball, the passer looks at the shooter
+    private void ResetPlayerAnimations()
+    {
+        Animate(Shooter, shooterAnimation =>
+        {
+            shooterAnimation.PlayIdle();
+            shooterAnimation.FaceTowards(ball.transform);
+        });
+
+        Animate(Passer, passerAnimation =>
+        {
+            passerAnimation.PlayIdle();
+            passerAnimation.FaceTowards(Shooter);
+        });
     }
 
     // ---------------- Positions ----------------

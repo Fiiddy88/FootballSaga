@@ -25,6 +25,9 @@ MonoBehaviour:
     - spotName: Pass_Right
       type: 0
     ronaldAttempts: []
+    opponentKit: {fileID: 11400000, guid: 41c189604cfd50149ada79c8806e646a, type: 2}
+    lessleyKitOverride: {fileID: 0}
+    ronaldKitOverride: {fileID: 0}
   - displayName: Day 2
     dayType: 0
     competitionName: League Game
@@ -37,6 +40,9 @@ MonoBehaviour:
     - spotName: FreeKick_Right
       type: 1
     ronaldAttempts: []
+    opponentKit: {fileID: 11400000, guid: 02120b4c08cc20b4ab22e1c0125b24ae, type: 2}
+    lessleyKitOverride: {fileID: 0}
+    ronaldKitOverride: {fileID: 0}
   - displayName: Day 3
     dayType: 1
     competitionName: PooPoo Cup - Group Stage
@@ -63,6 +69,9 @@ MonoBehaviour:
       type: 1
     - spotName: R_Solo_Centre
       type: 3
+    opponentKit: {fileID: 0}
+    lessleyKitOverride: {fileID: 0}
+    ronaldKitOverride: {fileID: 0}
   - displayName: Day 4
     dayType: 0
     competitionName: League Game
@@ -75,6 +84,9 @@ MonoBehaviour:
     - spotName: Cross_Right
       type: 2
     ronaldAttempts: []
+    opponentKit: {fileID: 11400000, guid: 6a4ce2298c528494a879e25a864a729b, type: 2}
+    lessleyKitOverride: {fileID: 0}
+    ronaldKitOverride: {fileID: 0}
   - displayName: Day 5
     dayType: 0
     competitionName: League Game
@@ -87,6 +99,9 @@ MonoBehaviour:
     - spotName: Solo_Centre
       type: 3
     ronaldAttempts: []
+    opponentKit: {fileID: 11400000, guid: 408b9618141fa9a4882d0e9ed87d1709, type: 2}
+    lessleyKitOverride: {fileID: 0}
+    ronaldKitOverride: {fileID: 0}
   - displayName: Day 6
     dayType: 1
     competitionName: TITLE MATCH
@@ -113,6 +128,9 @@ MonoBehaviour:
       type: 3
     - spotName: R_Pass_Right
       type: 0
+    opponentKit: {fileID: 0}
+    lessleyKitOverride: {fileID: 0}
+    ronaldKitOverride: {fileID: 0}
   - displayName: Day 7
     dayType: 0
     competitionName: League Game
@@ -125,6 +143,9 @@ MonoBehaviour:
     - spotName: Cross_Left
       type: 2
     ronaldAttempts: []
+    opponentKit: {fileID: 11400000, guid: 45ee08a45298aaa438af39941b1d9822, type: 2}
+    lessleyKitOverride: {fileID: 0}
+    ronaldKitOverride: {fileID: 0}
   - displayName: Day 8
     dayType: 0
     competitionName: League Game
@@ -137,6 +158,9 @@ MonoBehaviour:
     - spotName: Solo_Right
       type: 3
     ronaldAttempts: []
+    opponentKit: {fileID: 11400000, guid: 0fa29c38859497447aab1f3f18bdebc9, type: 2}
+    lessleyKitOverride: {fileID: 0}
+    ronaldKitOverride: {fileID: 0}
   - displayName: Day 9
     dayType: 1
     competitionName: POOPOO CUP FINAL
@@ -163,6 +187,9 @@ MonoBehaviour:
       type: 0
     - spotName: R_Solo_Centre
       type: 3
+    opponentKit: {fileID: 0}
+    lessleyKitOverride: {fileID: 0}
+    ronaldKitOverride: {fileID: 0}
   - displayName: Day 10
     dayType: 1
     competitionName: WORLD CUP
@@ -189,3 +216,6 @@ MonoBehaviour:
       type: 3
     - spotName: R_Solo_Centre
       type: 3
+    opponentKit: {fileID: 0}
+    lessleyKitOverride: {fileID: 11400000, guid: a02f116bdf865634196e5c115c7c6fbd, type: 2}
+    ronaldKitOverride: {fileID: 11400000, guid: 94040322a2432bc4d8b97d5c6fcabc74, type: 2}

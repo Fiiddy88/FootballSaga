@@ -17,6 +17,10 @@ public class AttemptSequence : MonoBehaviour
         SeasonOver,
         WindingUp
     }
+    
+    // Background players listen to these (e.g. ExtraPlayer)
+    public static event System.Action TurnStarted;
+    public static event System.Action ShotFired;
 
     [Header("References")] [SerializeField]
     private BallController ball;
@@ -357,6 +361,7 @@ public class AttemptSequence : MonoBehaviour
 
         currentState = isRonaldsTurn ? AttemptState.RonaldTurn : AttemptState.WaitingToStart;
         currentShotType = null;
+        TurnStarted?.Invoke();
     }
 
     // Moves the shooter (and his passer) to the spot of the current attempt
@@ -692,6 +697,7 @@ public class AttemptSequence : MonoBehaviour
         goalkeeper.StartShot(currentTargetZone.position);
 
         PlaySlowMotion();
+        ShotFired?.Invoke();
 
         shotTimer = 0f;
         currentState = AttemptState.Shooting;
@@ -758,6 +764,7 @@ public class AttemptSequence : MonoBehaviour
         ronaldGoalkeeper.StartTrackingShot(rivalKeeperSpeedMultiplier, rivalKeeperExtraDelay);
 
         PlaySlowMotion();
+        ShotFired?.Invoke();
 
         shotTimer = 0f;
         currentState = AttemptState.Shooting;

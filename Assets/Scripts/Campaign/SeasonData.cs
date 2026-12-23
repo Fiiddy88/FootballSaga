@@ -35,6 +35,13 @@ public class DayDefinition
     public AttemptDefinition[] attempts;
     [Tooltip("Rival match only: Ronald's attempts, one per shot (5). Spots at Ronald's end of the pitch.")]
     public AttemptDefinition[] ronaldAttempts;
+    [Header("Kits")]
+    [Tooltip("The opponents' kit on a normal day (ignored on rival days, when Ronald's team plays).")]
+    public KitColors opponentKit;
+    [Tooltip("Optional: Lessley's team wears this today instead of their usual kit (e.g. the World Cup final).")]
+    public KitColors lessleyKitOverride;
+    [Tooltip("Optional: Ronald's team wears this today instead of their usual kit.")]
+    public KitColors ronaldKitOverride;
 }
 
 [CreateAssetMenu(fileName = "NewSeason", menuName = "FootballSaga/Season Data")]

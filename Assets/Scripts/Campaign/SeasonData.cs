@@ -42,6 +42,11 @@ public class DayDefinition
     public KitColors lessleyKitOverride;
     [Tooltip("Optional: Ronald's team wears this today instead of their usual kit.")]
     public KitColors ronaldKitOverride;
+    [Header("Story after this day's match (optional)")]
+    [Tooltip("Plays after the match if Ronald won (rival days).")]
+    public StoryChapter storyIfRonaldWins;
+    [Tooltip("Plays after the match if Ronald lost or drew.")]
+    public StoryChapter storyIfRonaldLoses;
 }
 
 [CreateAssetMenu(fileName = "NewSeason", menuName = "FootballSaga/Season Data")]

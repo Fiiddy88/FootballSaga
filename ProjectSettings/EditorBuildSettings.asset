@@ -9,6 +9,12 @@ EditorBuildSettings:
     path: Assets/Scenes/StartScreen.unity
     guid: 7f4fff1992799434f8bb3bd35b4efb82
   - enabled: 1
+    path: Assets/Scenes/Story.unity
+    guid: 85bf5a3e9de1e3d4e99118849fc8d752
+  - enabled: 1
+    path: Assets/Scenes/Tutorial.unity
+    guid: c55520ab08e849c4b9ace7f5f3b0c4f8
+  - enabled: 1
     path: Assets/Scenes/Hub.unity
     guid: 8bac39215c5581948b8fd380a9c34035
   - enabled: 1

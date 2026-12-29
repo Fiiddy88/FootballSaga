@@ -31,6 +31,7 @@ public class AttemptSequence : MonoBehaviour
     [SerializeField] private GoalKeeperController goalkeeper;
     [SerializeField] private Collider goalZone;
     [SerializeField] private BallCameraFollow cameraFollow;
+    [SerializeField] private TopDownMatchView topDownView;
 
     [Header("Lessley shot")] [SerializeField]
     private ShotType[] shotTypes;
@@ -160,10 +161,14 @@ public class AttemptSequence : MonoBehaviour
     public bool IsRonaldsTurn => isRonaldsTurn;
     public bool LastShotWasRonald => lastShotWasRonald;
     public bool LastAttemptWasGoal => lastAttemptWasGoal;
+    public int RivalTurnsPlayed => rivalTurnsPlayed;
+    public int TotalRivalTurnCount => TotalRivalTurns;
     public int AttemptNumber => Mathf.Min(attemptsPlayed + 1, TotalAttempts);
     public int SavesThisMatch => savesThisLevel;
     public int RivalShotNumber => Mathf.Min(rivalTurnsPlayed / 2 + 1, rivalShotsEach);
     public int RivalShotsEach => rivalShotsEach;
+    public int LessleyShotsTaken => attemptsPlayed;
+    public int LessleyGoals => goalsThisLevel;
     public int LessleyRivalGoals => lessleyRivalGoals;
     public int RonaldRivalGoals => ronaldRivalGoals;
     public bool RonaldWon => ronaldRivalGoals > lessleyRivalGoals;
@@ -231,6 +236,7 @@ public class AttemptSequence : MonoBehaviour
     private void Update()
     {
         if (PauseMenu.IsPaused) return;
+        if (topDownView != null && topDownView.IsBlocking) return;
         bool canRestartAttempt = currentState == AttemptState.WaitingToStart
                                  || currentState == AttemptState.Passing
                                  || currentState == AttemptState.Dribbling
@@ -910,12 +916,21 @@ public class AttemptSequence : MonoBehaviour
         AudioManager.Play(SoundEffect.Whistle);
         currentState = AttemptState.MatchOver;
     }
+    
+    // Called by the match report's Continue button
+    public void ContinueToNextDay()
+    {
+        if (currentState == AttemptState.MatchOver)
+        {
+            GoToNextDay();
+        }
+    }
 
     private void GoToNextDay()
     {
         if (campaign != null)
         {
-            campaign.FinishMatch();
+            campaign.FinishMatch(RonaldWon);
         }
         else
         {

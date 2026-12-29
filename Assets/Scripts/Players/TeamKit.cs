@@ -3,7 +3,8 @@ using UnityEngine;
 public enum KitTeam
 {
     LessleysTeam,
-    OtherTeam
+    OtherTeam,
+    RonaldsTeam
 }
 
 // Colours a player's model in his team's kit when the match starts.
@@ -12,6 +13,8 @@ public class TeamKit : MonoBehaviour
 {
     [SerializeField] private KitTeam team;
     [SerializeField] private bool isGoalkeeper;
+    [Tooltip("This player's hair colour (any part with 'Hair' in its name).")]
+    [SerializeField] private Color hairColor = new Color(0.2f, 0.13f, 0.08f);
 
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
     private static readonly int ColorId = Shader.PropertyToID("_Color");
@@ -42,7 +45,9 @@ public class TeamKit : MonoBehaviour
 
         foreach (Renderer bodyPart in GetComponentsInChildren<Renderer>(true))
         {
-            Color partColor = GetColorForPart(bodyPart.name, shirtColor, shortsColor, kit.bootsColor, skinColor);
+            Color partColor = bodyPart.name.Contains("Hair")
+                ? hairColor
+                : GetColorForPart(bodyPart.name, shirtColor, shortsColor, kit.bootsColor, skinColor);
 
             MaterialPropertyBlock colorBlock = new MaterialPropertyBlock();
             bodyPart.GetPropertyBlock(colorBlock);

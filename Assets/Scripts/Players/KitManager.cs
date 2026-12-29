@@ -28,6 +28,11 @@ public class KitManager : MonoBehaviour
         {
             return today != null && today.lessleyKitOverride != null ? today.lessleyKitOverride : lessleyTeamKit;
         }
+        
+        if (team == KitTeam.RonaldsTeam)
+        {
+            return today != null && today.ronaldKitOverride != null ? today.ronaldKitOverride : ronaldTeamKit;
+        }
 
         bool isRivalDay = today != null && today.dayType == DayType.RivalMatch;
 

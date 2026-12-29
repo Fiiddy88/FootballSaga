@@ -8,6 +8,7 @@ public class StartMenu : MonoBehaviour
     [SerializeField] private GameObject mainPanel;
     [SerializeField] private GameObject optionsPanel;
     [SerializeField] private GameObject confirmNewGamePanel;
+    [SerializeField] private GameObject storyPromptPanel;
     
     [Header("Buttons")]
     [SerializeField] private GameObject continueButton;
@@ -33,12 +34,31 @@ public class StartMenu : MonoBehaviour
             return;
         }
 
-        BeginNewGame();
+        ShowStoryPrompt();
     }
 
+    // "Yes, overwrite my save" → now ask about the story
     public void ConfirmNewGame()
     {
-        BeginNewGame();
+        ShowStoryPrompt();
+    }
+
+    // Story prompt buttons
+    public void PlayWithStory()
+    {
+        BeginNewGame(withStoryAndTutorial: true);
+    }
+
+    public void SkipStory()
+    {
+        BeginNewGame(withStoryAndTutorial: false);
+    }
+
+    private void ShowStoryPrompt()
+    {
+        mainPanel.SetActive(false);
+        confirmNewGamePanel.SetActive(false);
+        storyPromptPanel.SetActive(true);
     }
 
     public void ContinueGame()
@@ -78,14 +98,14 @@ public class StartMenu : MonoBehaviour
 #endif
     }
 
-    private void BeginNewGame()
+    private void BeginNewGame(bool withStoryAndTutorial)
     {
         if (!HasCampaignManager())
         {
             return;
         }
-        
-        CampaignManager.Instance.StartNewCampaign();
+
+        CampaignManager.Instance.StartNewCampaign(withStoryAndTutorial);
     }
 
     private bool HasCampaignManager()

@@ -153,6 +153,9 @@ public class AttemptSequence : MonoBehaviour
     private int lessleyRivalGoals;
     private int ronaldRivalGoals;
 
+    // Decides when a shot has gone wide/over the goal line, so it can't count as a goal afterwards
+    private readonly GoalLineJudge goalLine = new GoalLineJudge();
+
     private GUIStyle debugTextStyle;
 
     // ---------- Read by the match UI (MatchHUD) ----------
@@ -698,6 +701,7 @@ public class AttemptSequence : MonoBehaviour
             shotSpin,
             Time.fixedDeltaTime);
 
+        goalLine.StartShot(goalZone.bounds, ball.Position);
         ball.Kick(launchVelocity, shotSpin, enableCounterSpin: true);
         AudioManager.Play(SoundEffect.Kick);
         goalkeeper.StartShot(currentTargetZone.position);
@@ -763,6 +767,7 @@ public class AttemptSequence : MonoBehaviour
             shotSpin,
             Time.fixedDeltaTime);
 
+        goalLine.StartShot(ronaldGoalZone.bounds, ball.Position);
         ball.Kick(launchVelocity, shotSpin, enableCounterSpin: true,
             counterSpinMultiplier: ronaldCurveControl * ronaldCurve,
             maxCounterSpin: ronaldMaxCurveIn * ronaldCurve);
@@ -782,7 +787,11 @@ public class AttemptSequence : MonoBehaviour
     {
         shotTimer += Time.fixedDeltaTime;
 
-        if (CurrentGoalZone.bounds.Contains(ball.Position))
+        // Once the ball has gone wide or over the goal line it's a miss,
+        // even if it bounces off the stands and rolls into the back of the net
+        bool shotHasMissed = goalLine.HasMissed(ball.Position);
+
+        if (!shotHasMissed && CurrentGoalZone.bounds.Contains(ball.Position))
         {
             ball.CatchInNet();
             FinishCurrentShot(wasGoal: true);

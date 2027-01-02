@@ -144,6 +144,7 @@ public class TutorialDirector : MonoBehaviour
     private float shotTimer;
     private ShotType chosenShot;
     private float chosenOutsideDistance;
+    private readonly GoalLineJudge goalLine = new GoalLineJudge();
     private Vector3 ronaldStartPosition;
     private Quaternion ronaldStartRotation;
     private Quaternion passerStartRotation;
@@ -406,6 +407,8 @@ public class TutorialDirector : MonoBehaviour
 
     private void TakeShot()
     {
+        goalLine.StartShot(goalZone.bounds, ball.Position);
+
         if (CurrentLessonBendsIn)
         {
             TakeShotAimedWide();
@@ -488,7 +491,10 @@ public class TutorialDirector : MonoBehaviour
     {
         shotTimer += Time.fixedDeltaTime;
 
-        if (goalZone.bounds.Contains(ball.Position))
+        // Once the ball has gone wide or over, it can't become a goal (e.g. off the stands into the back of the net)
+        bool shotHasMissed = goalLine.HasMissed(ball.Position);
+
+        if (!shotHasMissed && goalZone.bounds.Contains(ball.Position))
         {
             ball.CatchInNet();
             FinishShot(wasGoal: true);

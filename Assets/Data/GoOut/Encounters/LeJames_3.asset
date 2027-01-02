@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0d6af4c8a36ba14f96cd47a6f3c8b98, type: 3}
+  m_Name: LeJames_3
+  m_EditorClassIdentifier: Assembly-CSharp::Encounter
+  person: {fileID: 11400000, guid: df3910409e38c4b4b86a7d16120efc99, type: 2}
+  meetingNumber: 3
+  location: {fileID: 11400000, guid: a8566fe9d80c0ed4baee10507caef101, type: 2}
+  dialogueLines:
+  - speaker: 0
+    text: '*Goes up to the bar*'
+  - speaker: 0
+    text: Hey bartender, I'll have a bottle of your finest
+  - speaker: 1
+    text: Hey bartender, add one more, I'll pay for them
+  - speaker: 0
+    text: Oh it's you...Hey bartender add 2 more bottles for him and his friends
+  - speaker: 1
+    text: 'Ain''t you here with your team? Hey bartender!! One bottle for everyone on his team '
+  choices:
+  - answerText: '*Hey bartender, drinks on me for the whole club*'
+    outcome: 0
+    responseText: '*Everyone cheers! RONALD, RONALD, RONALD!!*'
+    followUpLines:
+    - speaker: 0
+      text: Guess I'm the king
+    - speaker: 1
+      text: '*Leaves his drink and leaves the club*'
+  - answerText: Hey Bartender!!
+    outcome: 1
+    responseText: '*You both go back and forth until the club closes*'
+    followUpLines:
+    - speaker: 0
+      text: 5am tomorrow?
+    - speaker: 1
+      text: 4am
+    - speaker: 0
+      text: That's in like 2 hours
+    - speaker: 1
+      text: I know
+  - answerText: '*Slam your card on the bar*'
+    outcome: 2
+    responseText: So that will be 15 bottles?
+    followUpLines:
+    - speaker: 0
+      text: Yes, use my card
+    - speaker: 0
+      text: '*Looks at the bar and sees that your card is gone*'
+    - speaker: 1
+      text: It's ok, I got it
+    - speaker: 1
+      text: A king's gotta be humble right?
+    - speaker: 0
+      text: I'll pay you back for this......

@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0d6af4c8a36ba14f96cd47a6f3c8b98, type: 3}
+  m_Name: Dictator_2
+  m_EditorClassIdentifier: Assembly-CSharp::Encounter
+  person: {fileID: 11400000, guid: 2b0ce519e7ce3f745a1fe465a404895b, type: 2}
+  meetingNumber: 2
+  location: {fileID: 11400000, guid: 8002dc31e7e7c3f4cbb86b8dd603c72f, type: 2}
+  dialogueLines:
+  - speaker: 0
+    text: '*Bumps into someone....again*'
+  - speaker: 0
+    text: '*I''m sorry.... oh it''s you again*'
+  - speaker: 1
+    text: I don't know you, you play football?
+  - speaker: 0
+    text: Yeah, I'm kind of a big deal actually,
+  - speaker: 0
+    text: Wait, where is the dude who spilled on you?
+  - speaker: 1
+    text: What dude?
+  - speaker: 0
+    text: Uh..defender?
+  - speaker: 1
+    text: We don't have a defender no more
+  choices:
+  - answerText: Don't ask any more questions
+    outcome: 0
+    responseText: You good defender?
+    followUpLines:
+    - speaker: 0
+      text: No, I'm a striker
+    - speaker: 1
+      text: I play striker, you defend?
+  - answerText: So he left the team?
+    outcome: 1
+    responseText: You could say that
+    followUpLines:
+    - speaker: 0
+      text: What does that mean?
+    - speaker: 1
+      text: 
+  - answerText: Try to leave
+    outcome: 2
+    responseText: I want a hotdog
+    followUpLines:
+    - speaker: 0
+      text: '*You drop your hotdog on his shoes*'
+    - speaker: 1
+      text: '*Death stare*'

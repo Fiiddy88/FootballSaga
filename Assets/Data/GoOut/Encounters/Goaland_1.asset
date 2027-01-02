@@ -34,9 +34,24 @@ MonoBehaviour:
   - answerText: ROOOOOOW!!!
     outcome: 0
     responseText: ROOOOOOOOOW!!!
+    followUpLines:
+    - speaker: 0
+      text: You are a weird guy
+    - speaker: 1
+      text: '*Smiles*'
   - answerText: Row?
     outcome: 1
     responseText: Rooow...?
+    followUpLines:
+    - speaker: 0
+      text: Rooooooow?
+    - speaker: 1
+      text: row
   - answerText: What?
     outcome: 2
     responseText: '*mean mugs you*'
+    followUpLines:
+    - speaker: 0
+      text: Sorry?
+    - speaker: 1
+      text: '*Walks away*'

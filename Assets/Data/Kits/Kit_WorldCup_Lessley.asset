@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1bcacaffe9c009f419aab5bc4f132467, type: 3}
   m_Name: Kit_WorldCup_Lessley
   m_EditorClassIdentifier: Assembly-CSharp::KitColors
-  displayName: 
+  displayName: Argentina
   shirtColor: {r: 0.57079923, g: 0.9528302, b: 0.9528302, a: 1}
   shortsColor: {r: 1, g: 1, b: 1, a: 1}
   bootsColor: {r: 0, g: 0, b: 0, a: 1}

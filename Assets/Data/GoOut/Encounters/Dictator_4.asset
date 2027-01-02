@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0d6af4c8a36ba14f96cd47a6f3c8b98, type: 3}
+  m_Name: Dictator_4
+  m_EditorClassIdentifier: Assembly-CSharp::Encounter
+  person: {fileID: 11400000, guid: 2b0ce519e7ce3f745a1fe465a404895b, type: 2}
+  meetingNumber: 4
+  location: {fileID: 11400000, guid: 4c1746e645f7e8f41a231b5a0d7c0f3f, type: 2}
+  dialogueLines:
+  - speaker: 1
+    text: '*Bumps into someone...You really should think about buying glasses..*'
+  - speaker: 0
+    text: Not again
+  - speaker: 0
+    text: Wait? Who are those guys?
+  - speaker: 1
+    text: My team
+  - speaker: 0
+    text: That's a whole new squad
+  - speaker: 1
+    text: Old one had to go
+  - speaker: 1
+    text: We have space for one more, you should join us, you never told me your name?
+  choices:
+  - answerText: My name is Ronald
+    outcome: 0
+    responseText: Never heard of you
+    followUpLines:
+    - speaker: 0
+      text: You will, I will become the best in the world
+    - speaker: 1
+      text: You think you are better than me?
+    - speaker: 0
+      text: Let's play 1 on 1
+    - speaker: 1
+      text: Ok, your funeral
+    - speaker: 0
+      text: '*He must be the fastest player you have ever seen*'
+    - speaker: 1
+      text: Last goal wins
+    - speaker: 0
+      text: '*You take the ball from him, feint left so that he loses balance and belts it in the top corner*'
+    - speaker: 1
+      text: What did you say your name was?
+    - speaker: 0
+      text: Ronald
+    - speaker: 1
+      text: You are my new idol Ronald, I believe in you
+    - speaker: 0
+      text: '*Smiles*'
+  - answerText: I can't I'm under contract
+    outcome: 1
+    responseText: I fix that, what is your name?
+    followUpLines:
+    - speaker: 0
+      text: Uh...Lessley
+    - speaker: 1
+      text: You are THE LESSLEY?!
+    - speaker: 0
+      text: Yes.....
+    - speaker: 1
+      text: You are the best ever!!!
+    - speaker: 0
+      text: Thank you...well I gotta go
+    - speaker: 1
+      text: Take care oh great one
+  - answerText: My name is Lessley
+    outcome: 2
+    responseText: You are THE LESSLEY?!
+    followUpLines:
+    - speaker: 0
+      text: Uh...yeah
+    - speaker: 1
+      text: '*Stares at you in awe*'
+    - speaker: 1
+      text: You look much different than on TV
+    - speaker: 0
+      text: Well the TV adds a few pounds...I need to start my training now..
+    - speaker: 1
+      text: You are my idol
+    - speaker: 0
+      text: What about Ronald?
+    - speaker: 1
+      text: I do not know who that is
+    - speaker: 0
+      text: '*Your ego takes a hit*'
+    - speaker: 0
+      text: Well I need to go now
+    - speaker: 1
+      text: Take care oh great one

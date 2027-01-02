@@ -29,6 +29,10 @@ public class EncounterChoice
     public string answerText;
     public ChoiceOutcome outcome;
     [TextArea(2, 5)] public string responseText;
+
+    [Tooltip("Optional. Extra lines after the answer, played like the normal conversation (Next button, portraits light up). " +
+             "If there are any, the response text is played first as the person's line.")]
+    public DialogueLine[] followUpLines;
 }
 
 // One meeting with a person at a location: a conversation, then three answers

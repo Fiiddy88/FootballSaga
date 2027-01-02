@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0d6af4c8a36ba14f96cd47a6f3c8b98, type: 3}
+  m_Name: LeJames_1
+  m_EditorClassIdentifier: Assembly-CSharp::Encounter
+  person: {fileID: 11400000, guid: df3910409e38c4b4b86a7d16120efc99, type: 2}
+  meetingNumber: 1
+  location: {fileID: 11400000, guid: 4c1746e645f7e8f41a231b5a0d7c0f3f, type: 2}
+  dialogueLines:
+  - speaker: 0
+    text: '*6 AM. Walks into the training grounds*'
+  - speaker: 0
+    text: First one here. As always.
+  - speaker: 0
+    text: '*Someone is already training at the basketball court next to the pitch*'
+  - speaker: 0
+    text: Who is that?
+  - speaker: 0
+    text: Wait that's that basketball superstar, I think his name is something french
+  - speaker: 1
+    text: Hey, you there, can you clean this spot over here?
+  - speaker: 0
+    text: '*Starts looking around*'
+  - speaker: 0
+    text: Talking to me?
+  - speaker: 1
+    text: You ain't the cleaner?
+  - speaker: 0
+    text: I'm Ronald, the king of football
+  - speaker: 1
+    text: You don't look that big to be a football player? You a kicker?
+  - speaker: 0
+    text: '*You ignore him and put on shoes and start juggling your ball*'
+  - speaker: 1
+    text: Oh you a soccer player, my bad
+  - speaker: 0
+    text: And you are?
+  - speaker: 1
+    text: I'm LeJames, The Goat, The King
+  choices:
+  - answerText: I'm the Goat, I'm the King
+    outcome: 0
+    responseText: What did you say?
+    followUpLines:
+    - speaker: 0
+      text: I just told you I'm the king
+    - speaker: 1
+      text: Well there can't be two kings.....
+    - speaker: 0
+      text: That we agree on....
+  - answerText: '*Ignore him*'
+    outcome: 1
+    responseText: '*Dunks the ball*'
+    followUpLines:
+    - speaker: 1
+      text: I'm LeJames
+    - speaker: 1
+      text: Pleasure...
+    - speaker: 1
+      text: Well I guess I'll leave you to it then
+    - speaker: 0
+      text: As you should
+    - speaker: 1
+      text: Douche
+  - answerText: '*Shoot the ball towards the basketball hoop*'
+    outcome: 2
+    responseText: '*Ball misses and the ball goes into the nearby water*'
+    followUpLines:
+    - speaker: 1
+      text: You new to soccer?
+    - speaker: 0
+      text: ......
+    - speaker: 0
+      text: '*Starts to run around the field*'

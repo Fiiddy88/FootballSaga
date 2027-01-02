@@ -13,9 +13,23 @@ MonoBehaviour:
   m_Name: Story_Intro
   m_EditorClassIdentifier: Assembly-CSharp::StoryChapter
   panels:
-  - picture: {fileID: -1448236282, guid: cd47075d01acbc2409fde0db37c362be, type: 3}
-    caption: Old man
-  - picture: {fileID: -1009167339, guid: d3ef950543226a34ba2eef1ecbb3ea6a, type: 3}
-    caption: Young man
-  - picture: {fileID: 388054569, guid: cdc3b271fb3b7464aa1a43367ae29a67, type: 3}
-    caption: Mario Man
+  - picture: {fileID: 381727958914129062, guid: 408eedc0bdd8f114e96f600b4651f256, type: 3}
+    caption: Ronald was always the best footballer in the world
+  - picture: {fileID: 3367819748470727271, guid: f421ccd8c481e2d499e941bf196f0c98, type: 3}
+    caption: ...until a short man from Argentina showed up
+  - picture: {fileID: -45351904764239356, guid: abbf6ed2eef33844fbc10117124b69d4, type: 3}
+    caption: Every day the short man became better
+  - picture: {fileID: 1388556395146457766, guid: 8a6fe1da7ba05984e8f995c9a992b4ac, type: 3}
+    caption: Until he was the best
+  - picture: {fileID: -8312071474509470154, guid: 769bd0fa9151f024dbda571f89835d4d, type: 3}
+    caption: Lessley was his name
+  - picture: {fileID: 3397740605809789497, guid: f80132a3a9884754ab07cce7a7cb0696, type: 3}
+    caption: No matter how hard Ronald trained he could never catch up
+  - picture: {fileID: -4269057902886188634, guid: 727889ca2a4301f4fa92869f2409a339, type: 3}
+    caption: So one day he decided to plant a device inside of the football Lessley was using
+  - picture: {fileID: -5897988823341506620, guid: 1fde626632e756d45b7a8b1ff6aaf515, type: 3}
+    caption: The device made it so that Ronald could remotely steer the ball
+  - picture: {fileID: -6598395059605629712, guid: 68cb419eeeb1f2e4db40e9f8f02c588b, type: 3}
+    caption: Now every time Lessley shoots... Ronald decides where it goes
+  - picture: {fileID: -5877817867351116031, guid: eb8f22af94bd66742b381336be33cd35, type: 3}
+    caption: This is his story

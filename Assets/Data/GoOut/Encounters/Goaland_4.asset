@@ -30,9 +30,26 @@ MonoBehaviour:
   - answerText: '*Sit down and start rowing with your arms*'
     outcome: 0
     responseText: ...Row. *a single tear rolls down his cheek*
+    followUpLines:
+    - speaker: 0
+      text: 
+    - speaker: 1
+      text: 
   - answerText: Row
     outcome: 1
     responseText: Row! *fist bump*
-  - answerText: Call me ROWnaldo
+    followUpLines:
+    - speaker: 0
+      text: '*Smiles*'
+    - speaker: 1
+      text: '*Smiles*'
+  - answerText: Call me ROWnald
     outcome: 2
     responseText: '*Cringes and walks away*'
+    followUpLines:
+    - speaker: 0
+      text: Hey! That was funny!!
+    - speaker: 1
+      text: NO IT WASN'T!
+    - speaker: 0
+      text: You talk?

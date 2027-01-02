@@ -14,8 +14,12 @@ public class GoOutController : MonoBehaviour
     [SerializeField] private Sprite ronaldPortrait;
 
     [Header("Effects on Ronald")]
-    [SerializeField] private float goodBoost = 0.2f;
-    [SerializeField] private float badPenalty = 0.1f;
+    [SerializeField] private float goodBoost = 0.03f;
+    [SerializeField] private float badPenalty = 0.03f;
+
+    [Header("Finishing someone's story")]
+    [Tooltip("Extra boost for Ronald after the LAST meeting with a person (e.g. meeting 4), unless that last answer was bad.")]
+    [SerializeField] private float storyCompleteBonus = 0.2f;
 
     [Header("UI")]
     [SerializeField] private HubMenu hubMenu;
@@ -36,6 +40,12 @@ public class GoOutController : MonoBehaviour
     private Encounter currentEncounter;
     private EncounterChoice[] shuffledChoices;
     private int currentLineIndex;
+
+    // After an answer with follow-up lines: the lines still to play, and the result to show afterwards
+    private DialogueLine[] followUpToPlay;
+    private int followUpIndex;
+    private string pendingResultText;
+    private bool isPlayingFollowUp;
 
     public bool HasEncounterAvailable => GetAvailableEncounters().Count > 0;
 
@@ -58,6 +68,7 @@ public class GoOutController : MonoBehaviour
         currentEncounter = available[Random.Range(0, available.Count)];
         shuffledChoices = ShuffleChoices(currentEncounter.choices);
         currentLineIndex = 0;
+        isPlayingFollowUp = false;
 
         ShowEncounterDetails();
         goOutPanel.SetActive(true);
@@ -67,6 +78,20 @@ public class GoOutController : MonoBehaviour
     // Hooked to the Next button
     public void ShowNextLine()
     {
+        if (isPlayingFollowUp)
+        {
+            followUpIndex++;
+
+            if (followUpIndex >= followUpToPlay.Length)
+            {
+                FinishEncounter(pendingResultText);
+                return;
+            }
+
+            ShowFollowUpLine();
+            return;
+        }
+
         currentLineIndex++;
         ShowCurrentLine();
     }
@@ -98,8 +123,71 @@ public class GoOutController : MonoBehaviour
                 break;
         }
 
+        // The last meeting with this person: a big reward for seeing their story through
+        bool finishedTheirStory = currentEncounter.meetingNumber >= GetLastMeetingNumber(currentEncounter);
+        if (finishedTheirStory && choice.outcome != ChoiceOutcome.Bad)
+        {
+            state.ChangeRonald(storyCompleteBonus, storyCompleteBonus);
+            effectText += $"\n\n{currentEncounter.person.displayName} will never forget this.\nBONUS: Ronald's Curve and Power +{ToPercent(storyCompleteBonus)}%";
+        }
+
+        // Empty follow-up lines are skipped, so unfinished placeholders never show up in the game
+        List<DialogueLine> writtenFollowUps = new List<DialogueLine>();
+
+        if (choice.followUpLines != null)
+        {
+            foreach (DialogueLine followUpLine in choice.followUpLines)
+            {
+                if (followUpLine != null && !string.IsNullOrWhiteSpace(followUpLine.text))
+                {
+                    writtenFollowUps.Add(followUpLine);
+                }
+            }
+        }
+
+        if (writtenFollowUps.Count == 0)
+        {
+            FinishEncounter($"{choice.responseText}\n\n{effectText}");
+            return;
+        }
+
+        // Play the response as the person's line, then the follow-up lines, then show only the stat change
+        List<DialogueLine> linesToPlay = new List<DialogueLine>();
+
+        if (!string.IsNullOrWhiteSpace(choice.responseText))
+        {
+            linesToPlay.Add(new DialogueLine { speaker = Speaker.Person, text = choice.responseText });
+        }
+
+        linesToPlay.AddRange(writtenFollowUps);
+
+        followUpToPlay = linesToPlay.ToArray();
+        followUpIndex = 0;
+        pendingResultText = effectText;
+        isPlayingFollowUp = true;
+        ShowFollowUpLine();
+    }
+
+    private void FinishEncounter(string resultText)
+    {
+        isPlayingFollowUp = false;
         goOutPanel.SetActive(false);
-        hubMenu.ShowResult($"{choice.responseText}\n\n{effectText}");
+        hubMenu.ShowResult(resultText);
+    }
+
+    // A follow-up line: always a Next button, never the answers
+    private void ShowFollowUpLine()
+    {
+        DialogueLine line = followUpToPlay[followUpIndex];
+        dialogueText.text = line.text;
+        ShowSpeaker(line.speaker);
+
+        nextButton.SetActive(true);
+
+        foreach (GameObject answerButton in answerButtons)
+        {
+            answerButton.SetActive(false);
+        }
     }
 
     private void ShowEncounterDetails()
@@ -185,6 +273,22 @@ public class GoOutController : MonoBehaviour
         }
 
         return available;
+    }
+
+    // The highest meeting number any encounter has for this person (their last conversation)
+    private int GetLastMeetingNumber(Encounter encounterToCheck)
+    {
+        int lastMeetingNumber = 0;
+
+        foreach (Encounter encounter in encounters)
+        {
+            if (encounter != null && encounter.person == encounterToCheck.person)
+            {
+                lastMeetingNumber = Mathf.Max(lastMeetingNumber, encounter.meetingNumber);
+            }
+        }
+
+        return lastMeetingNumber;
     }
 
     // Puts the answers in random order so the good one isn't always in the same spot

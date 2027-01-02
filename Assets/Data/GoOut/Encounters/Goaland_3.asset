@@ -17,7 +17,7 @@ MonoBehaviour:
   location: {fileID: 11400000, guid: 7a47599f3158cc642b792ffc29e1b01f, type: 2}
   dialogueLines:
   - speaker: 0
-    text: Whats up with you and row?
+    text: What's up with you and row?
   - speaker: 1
     text: '*Sits down on the floor and starts to row with his arms*'
   - speaker: 0
@@ -25,16 +25,31 @@ MonoBehaviour:
   - speaker: 1
     text: ROW ROW ROW
   - speaker: 0
-    text: Thats it, im out
+    text: That's it, I'm out
   - speaker: 1
     text: '*Points at a bucket*'
   choices:
   - answerText: '*Bang on the bucket*'
     outcome: 0
     responseText: ROOOOOOW!!! *rows across the shop floor*
+    followUpLines:
+    - speaker: 0
+      text: '*You keep banging on the bucket until you both get kicked out*'
+    - speaker: 1
+      text: '*Smiles*'
   - answerText: '*Put the bucket on his head*'
     outcome: 1
     responseText: Row?
-  - answerText: '*Walk away from the madness'
+    followUpLines:
+    - speaker: 0
+      text: Is this not what you wanted?
+    - speaker: 1
+      text: '*Starts hitting the bucket*'
+  - answerText: '*Walk away from the madness*'
     outcome: 2
     responseText: "ROOOOW!!!\n *Starts acting out the ending of Titanic*"
+    followUpLines:
+    - speaker: 0
+      text: I've seen enough...or too much at this point
+    - speaker: 1
+      text: 

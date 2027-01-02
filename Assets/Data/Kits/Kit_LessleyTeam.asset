@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1bcacaffe9c009f419aab5bc4f132467, type: 3}
   m_Name: Kit_LessleyTeam
   m_EditorClassIdentifier: Assembly-CSharp::KitColors
-  displayName: 
+  displayName: Varca
   shirtColor: {r: 0.49019608, g: 0.07609467, b: 0.07609467, a: 1}
   shortsColor: {r: 0.126157, g: 0.2881566, b: 0.990566, a: 1}
   bootsColor: {r: 0, g: 0, b: 0, a: 1}

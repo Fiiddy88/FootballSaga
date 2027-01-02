@@ -12,9 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1bcacaffe9c009f419aab5bc4f132467, type: 3}
   m_Name: Kit_RonaldTeam
   m_EditorClassIdentifier: Assembly-CSharp::KitColors
-  displayName: 
+  displayName: King Madrid
   shirtColor: {r: 1, g: 1, b: 1, a: 1}
   shortsColor: {r: 1, g: 1, b: 1, a: 1}
   bootsColor: {r: 0, g: 0, b: 0, a: 1}
+  stripeColor: {r: 1, g: 1, b: 1, a: 1}
+  stripeDensity: 0
   keeperShirtColor: {r: 0, g: 0, b: 0, a: 1}
   keeperShortsColor: {r: 0, g: 0, b: 0, a: 1}

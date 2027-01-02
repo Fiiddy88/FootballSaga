@@ -5398,10 +5398,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CampaignManager
   season: {fileID: 11400000, guid: 71fd7a1b7b7186645b82b82c1f2eff21, type: 2}
+  introStory: {fileID: 0}
   startSceneName: StartScreen
   hubSceneName: Hub
   matchSceneName: Match
   endingSceneName: Ending
+  storySceneName: Story
+  tutorialSceneName: Tutorial
 --- !u!4 &1393124233
 Transform:
   m_ObjectHideFlags: 0
@@ -5657,8 +5660,8 @@ MonoBehaviour:
   resultPanel: {fileID: 1681447785}
   goOutButton: {fileID: 1175584563}
   goOut: {fileID: 1468636712}
-  trainingBoost: 0.1
-  sabotageAmount: 0.05
+  trainingBoost: 0.04
+  sabotageAmount: 0.03
   finaleDialogue: 'The final whistle blows. It''s over.
 
     Whatever happens now... you did everything you could.'
@@ -5696,10 +5699,19 @@ MonoBehaviour:
   - {fileID: 11400000, guid: eab9d56b49de2854fb93aa074af5fac2, type: 2}
   - {fileID: 11400000, guid: f2bf0d6b76837dc499b335fbfb9fd79d, type: 2}
   - {fileID: 11400000, guid: 9fc4ba2c60d50b946ac086dcd94073b5, type: 2}
+  - {fileID: 11400000, guid: c950f484b473a0f4686ede4ef8397d44, type: 2}
+  - {fileID: 11400000, guid: 7994b0c37a07b4443a3a593693487f24, type: 2}
+  - {fileID: 11400000, guid: d10da48a63e66aa47a57a081b01efacf, type: 2}
+  - {fileID: 11400000, guid: 51816831680fa7e4f8f5c481106ddc56, type: 2}
+  - {fileID: 11400000, guid: 891d5dafed2733041905cd596e36f741, type: 2}
+  - {fileID: 11400000, guid: 954873f2e01604743a14edcf8c050b42, type: 2}
+  - {fileID: 11400000, guid: 603e774f1a9061347a1d4e88e9d547ef, type: 2}
+  - {fileID: 11400000, guid: 113fa452648d1154b9743493457d1eb1, type: 2}
   ronaldName: Ronald
   ronaldPortrait: {fileID: 8236270938801617132, guid: 17239cef5e9813c4eb9e06ce801374d5, type: 3}
-  goodBoost: 0.2
-  badPenalty: 0.1
+  goodBoost: 0.03
+  badPenalty: 0.03
+  storyCompleteBonus: 0.2
   hubMenu: {fileID: 1468636710}
   goOutPanel: {fileID: 1139594268}
   ronaldPortraitImage: {fileID: 72606408}

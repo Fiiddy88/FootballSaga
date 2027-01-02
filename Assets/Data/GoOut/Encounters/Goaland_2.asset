@@ -32,9 +32,24 @@ MonoBehaviour:
   - answerText: Row :)
     outcome: 0
     responseText: Row... :) *smiles*
+    followUpLines:
+    - speaker: 0
+      text: There, there buddy
+    - speaker: 1
+      text: '*Hugs you*'
   - answerText: ROOOOOOW!!!
     outcome: 1
     responseText: ...row. *wipes away a tear*
+    followUpLines:
+    - speaker: 0
+      text: You are a weird man
+    - speaker: 1
+      text: '*Smiles*'
   - answerText: You building a boat?
     outcome: 2
     responseText: '*walks away from you*'
+    followUpLines:
+    - speaker: 0
+      text: Huh?
+    - speaker: 1
+      text: 
